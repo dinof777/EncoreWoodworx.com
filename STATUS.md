@@ -12,12 +12,12 @@ changelog. Every claim below was checked against the real thing at the time stam
 command that ran and printed its result, a file read on disk, or the live website answering a
 request. Where something could **not** be checked, the entry says so rather than guessing.
 
-**Read this first: the repo has been quiet since 2026-07-30 — 30 days — and that is not a
-warning sign here.** Nothing was abandoned half-built. The working folder is completely clean
-(`git status --short` printed nothing at all), there is no work sitting on this laptop that
-does not also exist on GitHub, there are no saved-aside changes, and the production build,
-the code checker and the test suite all pass. The site is finished, public, and has simply
-been left alone. What follows is the genuine list of loose ends.
+**Read this first: the repo sat quiet from 2026-07-30 until this board went up on 2026-08-29,
+and that is not a warning sign here.** Nothing was abandoned half-built. There is no work
+sitting on this laptop that does not also exist on GitHub, there are no saved-aside changes,
+and the test suite passes. One fix has shipped since — the `/preview` design mock-ups are now
+blocked from the public, verified live (see Settled). The site is finished and public. What
+follows is the genuine list of loose ends.
 
 **One structural fact worth knowing before anything else:** there is no database and no
 payment code anywhere in this project. The shop page is a read-only mirror of the public Etsy
@@ -35,7 +35,7 @@ board sits.
 | 2 | [MAJOR] [since 2026-08-29] **The program that receives the enquiries exists only inside Dino's Google account — the copy in this project is a blank template.** Verified by reading `scripts/apps-script/Code.gs`: the shared password in the committed copy is literally the placeholder text `CHANGE_ME_TO_A_LONG_RANDOM_STRING`. That is correct and deliberate — this GitHub repo is **public** (confirmed: it loads for anyone, signed out), so a real password must never sit in it. The consequence is that the working version of that program lives in exactly one place, the Google Apps Script editor, with no backup and no version history anyone here can see. If it is deleted or the account is lost, both forms stop working and the code is gone. | **Two options.** (a) Keep a real, current copy of that program somewhere backed up and private — not in this public repo — with its password stored separately, so it can be re-deployed from scratch. (b) Accept the risk on the grounds that the program is short and could be rewritten. Either is defensible; leaving it undecided means the risk exists without anyone having chosen it. |
 | 3 | [MINOR] [since 2026-08-29] **Four of the ten items in the live shop are t-shirts.** Verified from the live site: the shop page lists 10 items, and the site's own machine-readable summary at `/llms.txt` breaks them down as 5 wood pieces, 4 shop tees, 1 other. So a visitor arriving at a site that opens with "One workshop. One pair of hands" finds nearly half the catalogue is apparel. This is not a bug — the shop mirrors whatever is on Etsy, faithfully — it is a question about what the shop should look like. | **Decide whether the t-shirts belong on the woodworking site.** Options: leave it as-is; give apparel its own section instead of mixing it into the main grid; or filter apparel out of the shop page entirely and leave it on Etsy. The code already labels each item as woodworking / apparel / other, so any of the three is a small change once the call is made. |
 | 4 | [MINOR] [since 2026-08-29] **The "Shop Tips" section has exactly one article, and it has not grown since it was created.** Verified: one file in `data/posts/`, one article listed on the live site, published 2026-07-27. A section in the main navigation with a single post reads as abandoned to a visitor. | **Either commit to writing more, or take Shop Tips out of the navigation** and let the one article live on as a page people reach from elsewhere. This only needs Dino because only Dino knows whether more articles are coming. |
-| 5 | [MINOR] [since 2026-08-29] [**FIX STAGED 2026-08-29** on branch `fix/hide-preview-mockups`, not merged — see `docs/FIX_PUBLIC_MOCKUPS.md`. A `proxy.ts` now 404s `/preview/*`; the pages themselves are untouched and still open locally with `ENCORE_SHOW_PREVIEWS=1`. The keep-or-delete decision below is unchanged and still Dino's.] **Two unfinished design mock-ups are reachable by anyone who knows the address.** `/preview/editorial` and `/preview/scandi` both answer **200** on the live site — they are alternate visual directions frozen from the design process. They are correctly hidden from Google (verified: the live `/robots.txt` contains `Disallow: /preview/`), so nobody will stumble onto them from search, and they carry their own hardcoded colours so they cannot be broken by a change to the real site. | **Keep them or delete them.** Keeping them costs nothing and preserves the alternatives; deleting them removes two half-finished pages from a public website. Nobody should "fix" them to match the current design — they exist precisely to record what was *not* chosen. |
+| 5 | [MINOR] [since 2026-08-29] **The two unfinished design mock-ups are now blocked from the public, but they still exist in the repo — keep them or delete them?** The reachability half of this item has **shipped and is verified live** (see Settled): `/preview`, `/preview/editorial` and `/preview/scandi` all answer **404** to the public. The pages themselves were deliberately **not deleted** — they are alternate visual directions frozen from the design process, and they still open locally with `ENCORE_SHOW_PREVIEWS=1`. The specialist who built the gate flagged that deleting them outright would be cleaner than carrying a permanent gate for pages nobody visits. That is a judgement about what the repo should hold, not a bug, so it stays here. | **Keep them behind the gate, or delete them.** Keeping them costs nothing now that they are unreachable and preserves the alternatives; deleting them removes the gate, the two mock-ups and their test surface in one go. Nobody should "fix" them to match the current design — they exist precisely to record what was *not* chosen. |
 
 ---
 
@@ -45,14 +45,15 @@ board sits.
 
 Verified rather than assumed:
 
-- `git status --short` printed **no output at all** — nothing changed, nothing left untracked.
-- `git branch -vv --all` shows exactly one branch, `main`, level with `origin/main` at commit
-  `9f6d3d8`. Counting commits that exist here and nowhere else returned **0**. **There is no
-  local-only work** — nothing on this laptop that is not also on GitHub. This is the check that
-  matters after a disk failure, and it comes back clean.
+- `git branch -vv --all` shows two branches, `main` and `fix/hide-preview-mockups`. Both are
+  pushed; `origin/main` and `origin/fix/hide-preview-mockups` are both at `3879595`, the preview
+  gate. **There is no local-only work** — nothing on this laptop that is not also on GitHub. This
+  is the check that matters after a disk failure, and it comes back clean.
+- `git status --short` shows only untracked scratch files left by the session that shipped the
+  gate (`capture.mjs`, two `.png` renders, `.claude-docs/`). Nothing part-built is tracked.
 - `git stash list` is empty — no changes were shelved and forgotten.
 - There is one working folder and **0** tags.
-- Last commit landed **2026-07-30**.
+- Last commit landed **2026-08-29** (`3879595`, the preview gate).
 
 ---
 
@@ -77,7 +78,7 @@ last recorded exit code is **0**, though its log files no longer exist, so "0" m
 
 | # | Item |
 |---|---|
-| 1 | [MAJOR] [since 2026-08-29] **Almost nothing is covered by automated tests.** The test suite runs and is green — **15 tests, 15 passed, 0 failed, 0 skipped** — but every one of them tests the same thing: the spam filter on the forms. The other five pieces of working logic have no tests at all: reading the Etsy catalogue, reading the Shop Tips articles, choosing which workshop photos to show, delivering an enquiry, and the shop's own facts used by the Google listing markup. The practical consequence is that a future change can quietly break the shop page or the enquiry hand-off and nothing will say so. Owner: **Theo** (TypeScript/JavaScript test engineering). |
+| 1 | [MAJOR] [since 2026-08-29] **Almost nothing is covered by automated tests.** The test suite runs and is green — re-run today: **40 tests, 40 passed, 0 failed, 0 skipped** (up from 15; the 25 new ones all belong to the preview gate that shipped today). So two things are now covered — the spam filter on the forms, and route gating — and the other five pieces of working logic still have no tests at all: reading the Etsy catalogue, reading the Shop Tips articles, choosing which workshop photos to show, delivering an enquiry, and the shop's own facts used by the Google listing markup. The practical consequence is that a future change can quietly break the shop page or the enquiry hand-off and nothing will say so. Owner: **Theo** (TypeScript/JavaScript test engineering). |
 | 2 | [MINOR] [since 2026-08-29] **The project's own architecture document is out of date about tests.** `SITE.md` ends with a roadmap saying "Test coverage. There is none today." That was true when written; it is not true now — see finding #1. A document that is wrong in a checkable way teaches readers not to trust the rest of it. Owner: **Wren** (docs). |
 | 3 | [MINOR] [since 2026-08-29] **Enquirers' email addresses are written into the hosting logs.** Verified in `app/api/contact/route.ts` and `app/api/newsletter/route.ts`: every delivered enquiry, and every submission blocked as spam, is logged as a line containing the sender's email address. Dino's standing rule for handling personal data says the opposite — never put personal details into logs. Exposure is low (the logs are private to the Vercel project and expire), but it is a rule breach sitting in live code and the fix is small: record *that* an enquiry happened, not *who* sent it. Owner: **Nolan** (server-side TypeScript). |
 | 4 | [MINOR] [since 2026-08-29] **A grammar slip on a page that only machines read.** The live `/llms.txt` — the summary page written for AI crawlers — currently reads "5 handcrafted wood pieces, 4 shop tees, **1 other items**". The counts are computed from the live catalogue, so the number is right; only the plural is wrong. Verified by fetching the live page and by reading `app/llms.txt/route.ts` line 25, where the label is a fixed string with no singular form. |
@@ -96,8 +97,25 @@ Done **and** verified on 2026-08-29. Prune after about a week.
 
 - **The site is live and every public page loads.** Checked one at a time against
   `https://www.encorewoodworx.com`: home, `/services`, `/shop`, `/shop-tips`, `/contact`,
-  `/basket`, `/live-blended`, `/llms.txt`, `/robots.txt`, `/sitemap.xml` and
-  `/preview/editorial` — **all HTTP 200**.
+  `/basket`, `/live-blended`, `/llms.txt`, `/robots.txt` and `/sitemap.xml` — **all HTTP 200**.
+  (`/preview/editorial` was also 200 when this line was first written; it is deliberately **404**
+  now — see the next entry.)
+- **The unfinished design mock-ups are no longer reachable by the public — shipped and verified
+  live.** Commit `3879595` ("Block the /preview design mock-ups from the public site") on `main`,
+  pushed; `origin/main` sits at that commit. The gate is a plain policy module,
+  `lib/previewGate.ts`, with `proxy.ts` as a thin adapter that returns 404 for the `/preview`
+  route segment — deliberately **not** `middleware.ts`, which Next 16 renamed and now ignores.
+  Verified against the live site **after the deploy landed**, not against the build: `/preview`,
+  `/preview/editorial` and `/preview/scandi` all return **404**, while `/` and `/contact` both
+  still return **200**, so the gate blocks the mock-ups without over-blocking the real site.
+  Verified by test: `npm test` — this repo's **Node test runner**, not vitest (`node
+  --experimental-strip-types --test lib/__tests__/*.test.ts`) — exits **0** with **40 passed, 0
+  failed, 0 skipped**. Running `vitest` here reports a false red; it is not this repo's runner.
+  The guard was proved to bite in both directions by the session that shipped it: deliberately
+  breaking the gate fails **6 of the 40**, so the tests fail when the mock-ups are exposed rather
+  than merely passing alongside the fix. (That mutation was not re-run during this reconcile; the
+  40-green run above was.) The mock-up pages themselves were **not deleted** and still open locally with
+  `ENCORE_SHOW_PREVIEWS=1` — whether to delete them is still open, at Blocked #5.
 - **The domain consolidation actually works, end to end.** Requesting
   `https://florabrothers.com/services` was followed hop by hop: it forwards to
   `www.florabrothers.com/services`, which forwards to
@@ -119,7 +137,9 @@ Done **and** verified on 2026-08-29. Prune after about a week.
   website are met here. `README.md` is also real, not template boilerplate.
 - **Everything that can be run, passes.** Production build exits **0** (30 pages generated); the
   code-quality checker `npm run lint` exits **0** with no complaints; the test suite exits **0**
-  with 15 passed, 0 failed, **0 skipped**.
+  with **40 passed**, 0 failed, **0 skipped** (re-run 2026-08-29; it was 15 before the preview
+  gate landed). The build and lint figures date from the 2026-07-30 state and were not re-run in
+  this reconcile.
 - **There is nothing left half-written in the code.** A search across every source, style and
   data file for the usual markers developers leave behind — `TODO`, `FIXME`, `XXX`, `HACK` —
   returned **zero** matches.

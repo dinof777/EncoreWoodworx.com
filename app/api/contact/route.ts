@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { deliverIntake, renderBasket, INTAKE_NOT_CONFIGURED } from "@/lib/intake";
 import { screen } from "@/lib/spam";
+import { intakeLog } from "@/lib/logSafe";
 
 type BasketEntry = {
   id?: string;
@@ -45,7 +46,8 @@ export async function POST(req: Request) {
 
   const verdict = screen({ honeypot: body.company, elapsedMs: body.elapsedMs, name, email, message });
   if (verdict.spam) {
-    console.warn("[contact] blocked as spam", { reason: verdict.reason, email });
+    // The address itself never goes in — only a handle for it. See lib/logSafe.ts.
+    console.warn("[contact] blocked as spam", intakeLog({ reason: verdict.reason, email }));
     // A silent drop answers ok so the bot has nothing to learn from. A non-silent one is
     // a signal we are less sure about, so tell the human how to get through.
     return verdict.silent
@@ -68,22 +70,22 @@ export async function POST(req: Request) {
     }
     // Never report success we did not achieve — the visitor would walk away believing
     // the inquiry was sent. Log enough to diagnose, and tell them to email directly.
-    console.error("[contact] delivery failed", {
-      reason: result.reason,
-      email,
-      basketCount: basket.length,
-    });
+    // `result.reason` can be text the Apps Script endpoint chose, so it is redacted
+    // rather than trusted — a Google exception can quote the submission that broke it.
+    console.error(
+      "[contact] delivery failed",
+      intakeLog({ reason: result.reason, email, basketCount: basket.length }),
+    );
     return NextResponse.json(
       { error: "Something went wrong sending that. Please email dinof777@gmail.com directly." },
       { status: 502 },
     );
   }
 
-  console.log("[contact] inquiry delivered", {
-    email,
-    messageLength: message.length,
-    basketCount: basket.length,
-  });
+  console.log(
+    "[contact] inquiry delivered",
+    intakeLog({ email, messageLength: message.length, basketCount: basket.length }),
+  );
 
   return NextResponse.json({ ok: true });
 }

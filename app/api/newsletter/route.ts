@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { deliverIntake, intakeConfigured, INTAKE_NOT_CONFIGURED } from "@/lib/intake";
 import { screen } from "@/lib/spam";
+import { intakeLog } from "@/lib/logSafe";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -20,7 +21,8 @@ export async function POST(req: Request) {
 
   const verdict = screen({ honeypot: body.company, elapsedMs: body.elapsedMs, name, email });
   if (verdict.spam) {
-    console.warn("[newsletter] blocked as spam", { reason: verdict.reason, email });
+    // The address itself never goes in — only a handle for it. See lib/logSafe.ts.
+    console.warn("[newsletter] blocked as spam", intakeLog({ reason: verdict.reason, email }));
     return verdict.silent
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ error: verdict.message }, { status: 400 });
@@ -37,7 +39,7 @@ export async function POST(req: Request) {
     if (result.reason === INTAKE_NOT_CONFIGURED) {
       return NextResponse.json({ error: "not_configured" }, { status: 503 });
     }
-    console.error("[newsletter] delivery failed", { reason: result.reason });
+    console.error("[newsletter] delivery failed", intakeLog({ reason: result.reason }));
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 502 });
   }
 

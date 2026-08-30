@@ -119,6 +119,12 @@ from the Google Sheet it writes to. It appends a row to a per-type tab (*Project
 and *Newsletter*) and emails a notification. **Live and verified end to end** — local and
 production, with and without a basket. Setup steps are in the script's own header comment.
 
+**The script and Sheet are shared with `sfci-website`.** Every submission carries a `site`
+label (`SITE_LABEL` in `lib/intake.ts`, `"Encore Woodworx"` here), which titles the
+notification email and lands in a **Site** column — the last column on each tab, so nothing
+already written moves. A submission with no `site` is treated as *Encore Woodworx*, which is
+exactly how the script behaved before the field existed. See `docs/INTAKE_MULTI_SITE.md`.
+
 ```
 APPS_SCRIPT_INTAKE_URL      the web app's /exec URL
 APPS_SCRIPT_INTAKE_SECRET   shared secret, must match SHARED_SECRET in the script

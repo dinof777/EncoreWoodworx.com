@@ -11,6 +11,12 @@
 
 export type IntakeKind = "project" | "newsletter";
 
+/**
+ * Which business an enquiry belongs to. The Sheet and the script behind it are shared with
+ * sfci-website, so every submission says who it is for rather than letting the script guess.
+ */
+export const SITE_LABEL = "Encore Woodworx";
+
 export type IntakePayload = {
   type: IntakeKind;
   name?: string;
@@ -21,6 +27,11 @@ export type IntakePayload = {
   basket?: string;
   /** Which surface it came from, e.g. "/contact" or "/basket". */
   source?: string;
+  /**
+   * Which business the enquiry is for. Defaults to this site; the Sheet is shared, so the
+   * label is what separates a woodworking inquiry from a commercial-property one.
+   */
+  site?: string;
 };
 
 export type IntakeResult = { ok: true } | { ok: false; reason: string };
@@ -41,7 +52,9 @@ export async function deliverIntake(payload: IntakePayload): Promise<IntakeResul
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...payload, secret }),
+      // The site is always stated, never left to the script's default: a deployment of the
+      // script that predates the `site` field ignores it and behaves exactly as before.
+      body: JSON.stringify({ ...payload, site: payload.site ?? SITE_LABEL, secret }),
       // Apps Script answers with a 302 to script.googleusercontent.com; fetch follows it.
       redirect: "follow",
       signal: AbortSignal.timeout(15_000),

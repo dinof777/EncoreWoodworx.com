@@ -10,7 +10,7 @@ the site publishes (sitemap, robots, llms.txt, `metadataBase`, schema) uses `www
 Google at a redirecting host is a wasted hop. `florabrothers.com` 308s here, path preserved.
 
 **Stack:** Next.js 16.2.4 (App Router) · React 19.2 · Tailwind CSS v4 · Framer Motion 12 ·
-TypeScript 5. No database. Deployed on Vercel at `https://encorewoodworx.com`.
+TypeScript 5. No database. Deployed on Vercel, served at the canonical host above.
 
 ---
 
@@ -22,7 +22,7 @@ All wrapped by `app/(main)/layout.tsx`, which supplies `<Nav>` and `<Footer>`.
 | Route | File | Rendering | Data source |
 |---|---|---|---|
 | `/` | `page.tsx` | ISR, 1h | `getListings()` → hero slideshow images |
-| `/services` | `services/page.tsx` | Static | Hardcoded `services` array (8 items) |
+| `/services` | `services/page.tsx` | Static | `SERVICES` from `lib/business.ts` (8 items) |
 | `/shop` | `shop/page.tsx` | ISR, 1h | `getListings()` |
 | `/shop/[slug]` | `shop/[slug]/page.tsx` | SSG + ISR, 1h | `getListingBySlug()`, `getListingSlugs()` |
 | `/shop-tips` | `shop-tips/page.tsx` | Static | `getAllPosts()` |
@@ -36,7 +36,10 @@ All wrapped by `app/(main)/layout.tsx`, which supplies `<Nav>` and `<Footer>`.
 their **own hardcoded palettes** — they deliberately do *not* consume the design
 tokens, so a token change must not be "fixed" into them. `PreviewSwitcher` renders
 the V1/V2/V3 pill, but only on `/preview*` paths. Excluded from indexing via
-`robots.ts`.
+`robots.ts` — **and blocked outright** by `proxy.ts`, which answers 404 to `/preview`
+and everything beneath it. robots.txt was only ever a request to well-behaved crawlers;
+before that gate both mock-ups served full 200 HTML to anyone holding the URL.
+`ENCORE_SHOW_PREVIEWS=1` in `.env.local` serves them again locally, unchanged.
 
 ### Machine-facing routes
 | Route | File | Purpose |
@@ -47,11 +50,18 @@ the V1/V2/V3 pill, but only on `/preview*` paths. Excluded from indexing via
 | `/api/contact` | `app/api/contact/route.ts` | `POST` project inquiry → Apps Script intake. |
 | `/api/newsletter` | `app/api/newsletter/route.ts` | `POST` newsletter signup → Apps Script intake. |
 
+### Route gating — `proxy.ts`
+Next 16 renamed the `middleware` file convention to **`proxy`**; a `middleware.ts` in this
+repo would be silently ignored. `proxy.ts` at the repo root is a thin adapter whose matcher
+is scoped to `/preview` and `/preview/:path*` only — every other route skips it entirely.
+The policy itself lives in `lib/previewGate.ts`, a plain module with no `next/*` import, so
+it is testable under the Node test runner without a bundler.
+
 ---
 
 ## Data model
 
-There is **no database**. Two read-only sources:
+There is **no database**. Four sources, none of them a database:
 
 ### 1. Etsy catalogue — `lib/etsy.ts`
 The shop is a **read-only mirror of the Etsy public RSS feed**
@@ -144,6 +154,30 @@ supported POST target.
 Validation before anything is delivered: email format, `name` ≤ 200 chars, `message` ≤
 5000, `basket` ≤ 50 entries, and a rejection when both message and basket are empty.
 
+**The notification email can fail on its own, and says so.** The script writes the row
+first — that is the durable record — then mails Dino. If only the mail fails, failing the
+request would tell a visitor their enquiry was lost when it had in fact landed. So the
+request still succeeds, and the script returns `notified: false` alongside `ok: true`;
+`deliverIntake` passes that through and both routes log it at **error** level. A script
+deployed before the field simply omits it, which reads as *unknown*, never as *failed* —
+the two sides can be redeployed in either order.
+
+### What the routes log
+
+Never the enquirer. Every intake log line is built by `intakeLog()` in `lib/logSafe.ts`,
+which drops any key not on its allowlist (`messageLength`, `basketCount`, `source`,
+`status`, `notified`), replaces `email` with `ref` — a truncated SHA-256 fingerprint that
+correlates two lines about one submission without being the address — and runs any free-text
+`reason` through `redact()`. That matters because a `reason` is not always ours: it can be
+whatever the Apps Script endpoint returned, and a Google exception quotes the value it
+choked on. The script redacts at its end too, so the address is stripped on both sides.
+
+`lib/__tests__/logSafe.test.ts` enforces this by *reading the route source*: it discovers
+every directory under `app/api/` from the filesystem, extracts each `console.*` call, blanks
+the `intakeLog(...)`/`redact(...)` spans, and fails if `email`, `name`, `message`, `phone` or
+`body` survives anywhere in what is left — the human message string included. A third form
+added later is covered the day it lands.
+
 ---
 
 ## Key modules
@@ -157,10 +191,16 @@ Validation before anything is delivered: email format, `name` ≤ 200 chars, `me
 | `components/HeroSlideshow.tsx` | Crossfading homepage hero with the scrim + grain overlays |
 | `components/BasketProvider.tsx` | Basket context (see above) |
 | `components/BasketView.tsx`, `BasketInquiryForm.tsx`, `BasketButton.tsx`, `AddToProjectButton.tsx` | The project-basket flow |
-| `components/ContactForm.tsx`, `NewsletterForm.tsx` | Forms posting to `/api/contact` |
+| `components/ContactForm.tsx` | The `/contact` page form → `POST /api/contact` |
+| `components/NewsletterForm.tsx` | The footer signup → `POST /api/newsletter`. Distinguishes a 503 (no list yet) from a real failure and says which |
+| `components/SpamGuardFields.tsx` | `useSpamGuard` + `HoneypotField` — the hidden field and the on-screen timer every public form sends |
 | `components/PreviewSwitcher.tsx` | V1/V2/V3 pill, renders only under `/preview` |
 | `components/BusinessSchema.tsx` | LocalBusiness JSON-LD. No `address`/`telephone` — the site publishes neither, and inventing them would feed Google claims the business has not made |
 | `lib/business.ts` | Single source of truth for shop facts and the service list; the `/services` page and the schema both read it so they cannot drift |
+| `lib/intake.ts` | `deliverIntake()` — the one path to the Apps Script endpoint. Owns `SITE_LABEL` and turns the script's answer into `{ ok, notified }` |
+| `lib/spam.ts` | `screen()` — honeypot, submission timing and content heuristics. Returns *silent* (drop, answer ok) or *loud* (400 with a way through) |
+| `lib/logSafe.ts` | `intakeLog()` / `emailRef()` / `redact()` — builds the object half of every intake log line. Allowlisted keys only, so an unrecognised field fails closed |
+| `lib/previewGate.ts` | The `/preview` access policy `proxy.ts` adapts. No `next/*` import, so it is directly testable |
 | `components/PageHeroPhoto.tsx` | Photo backdrop for a section hero. Renders nothing when the library is empty. Needs `isolate` on the host `<section>` — it layers at `-z-10` like the glow overlays |
 
 ## Styles
@@ -182,6 +222,31 @@ instead — that is what caught the header overflowing by 11px at exactly 768px,
 why the desktop nav switches on at `lg` rather than `md`. Layout is verified clean at
 320 / 375 / 414 / 640 / 768 / 820 / 1024 / 1280.
 
+## Tests
+
+`npm test` → `node --experimental-strip-types --test lib/__tests__/*.test.ts`.
+**91 tests, 0 failures**, run 2026-08-31.
+
+**There is no vitest here** and it is not a dependency — reaching for it produces a failure
+that says nothing about the code. The runner is Node's own, with TypeScript stripped rather
+than compiled, which has two consequences worth knowing: bare `next/server` does not resolve
+outside a bundler, and there is no JSX transform. So policy that needs testing lives in a
+plain `lib/*.ts` — `previewGate.ts`, `logSafe.ts`, `spam.ts` — and `proxy.ts` and the route
+handlers stay thin adapters over it.
+
+| Suite | Covers |
+|---|---|
+| `lib/__tests__/spam.test.ts` | `screen()` — honeypot, timing, and the real-enquiry cases that must never be blocked |
+| `lib/__tests__/logSafe.test.ts` | `emailRef` / `redact` / `intakeLog`, plus the source-reading guard over every `app/api/*` route described above |
+| `lib/__tests__/previewGate.test.ts` | `/preview` is 404 and the public routes still are not, discovering the guarded paths from the `(preview)` route group rather than a hardcoded pair |
+| `lib/__tests__/intakeSite.test.ts` | The `site` label end to end, and that a Sheet predating the column is extended rather than shifted |
+| `lib/__tests__/intakeNotify.test.ts` | A failed notification: row still written, `notified: false` returned, nothing personal in the log, and an older deployment's silence not read as failure |
+
+`lib/__tests__/helpers/appsScript.ts` is a helper, not a suite — it sits in a subdirectory so
+the glob above does not pick it up. It evaluates the **real** `scripts/apps-script/Code.gs`
+with `SpreadsheetApp`, `MailApp`, `ContentService` and `console` stubbed, so the deployed
+logic is what is under test; a re-typed copy would pass while the script drifted.
+
 ## Conventions
 
 - Colours are consumed as `bg-[color:var(--token)]`, not via Tailwind colour
@@ -191,6 +256,10 @@ why the desktop nav switches on at `lg` rather than `md`. Layout is verified cle
   `AGENTS.md`) never ship in this public repo. Project documentation — `README.md`,
   `DESIGN.md`, this file, and `.design/**/*.md` — is opted back in by negation rules
   in `.gitignore`. Add a new doc there if it is meant to be public.
+- `docs/` holds the write-ups for individual fixes (`FIX_LOGGED_EMAILS.md`,
+  `FIX_PUBLIC_MOCKUPS.md`, `INTAKE_MULTI_SITE.md`). `STATUS.md` is the board — what is in
+  flight and what is waiting on Dino. Neither is in the `.gitignore` allowlist, so a new
+  doc needs `git add -f` or an allowlist entry or it silently never ships.
 - Voice is first-person singular: one maker, not "we". `/llms.txt` carries an
   explicit note telling crawlers the older "five brothers" framing is obsolete.
 
@@ -198,6 +267,7 @@ why the desktop nav switches on at `lg` rather than `md`. Layout is verified cle
 
 1. A vector logo. `public/logo.png` is a 490 KB opaque raster; dark placements need
    `filter: invert(1)` and it muddies below ~48px.
-2. Test coverage. There is none today.
+2. Coverage for the pages. The suites above cover `lib/` policy; nothing exercises a
+   rendered route, and the Node runner has no JSX transform, so that needs a different tool.
 3. The intake's shared secret is the only thing protecting the Sheet from anyone who finds
    the `/exec` URL. Rotate it in the script and both env locations if it is ever exposed.

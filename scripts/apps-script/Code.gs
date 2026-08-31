@@ -75,9 +75,10 @@ function doPost(e) {
     const site = siteLabel(body.site);
     const sheet = tabFor(type);
 
+    var notified;
     if (type === 'newsletter') {
       sheet.appendRow([now, str(body.name), str(body.email), str(body.source), site]);
-      notify(
+      notified = notify(
         subjectFor(type, site),
         ['Name:  ' + str(body.name), 'Email: ' + str(body.email)].join('\n')
       );
@@ -91,7 +92,7 @@ function doPost(e) {
         str(body.source),
         site,
       ]);
-      notify(
+      notified = notify(
         subjectFor(type, site),
         [
           'Name:  ' + str(body.name),
@@ -104,10 +105,15 @@ function doPost(e) {
       );
     }
 
-    return json({ ok: true });
+    // `notified` travels back so the calling site can log a notification that never went
+    // out. The row is the durable record and it is written, so this stays ok:true — but a
+    // caller that knows about the field can say loudly that the email half failed.
+    return json({ ok: true, notified: notified });
   } catch (err) {
     // Surface the failure to the caller so the site never claims a delivery it did not make.
-    return json({ ok: false, error: String(err) });
+    // Redacted: a Google exception can quote the submission that broke it, and that error
+    // string ends up in the calling site's hosting log.
+    return json({ ok: false, error: safeError(err) });
   }
 }
 
@@ -161,14 +167,36 @@ function labelNewColumns(sheet, headers) {
     .setFontWeight('bold');
 }
 
+/**
+ * Email the notification. Returns true if it went out, false if it did not.
+ *
+ * A failed notification must not fail the request — the row is already written, and
+ * telling the visitor to email directly would be a lie when their enquiry did land. But
+ * it must not be swallowed either: the return value goes back in the response so the
+ * calling site logs it, and the log line here carries no part of the submission.
+ */
 function notify(subject, body) {
   try {
     MailApp.sendEmail(NOTIFY_EMAIL, subject, body);
+    return true;
   } catch (err) {
-    // The row is already written, which is the durable part. A failed notification
-    // must not fail the request.
-    console.error('notify failed: ' + err);
+    console.error('notify failed: ' + safeError(err));
+    return false;
   }
+}
+
+/**
+ * An exception message with the personal data taken out.
+ *
+ * `String(err)` from MailApp or SpreadsheetApp routinely quotes the value it choked on —
+ * which here is the enquirer's own address or their message. Strip addresses and URLs and
+ * cap the length, so neither this script's log nor the calling site's can carry them.
+ */
+function safeError(err) {
+  return str(err)
+    .replace(/[^\s@<>,;"']+@[^\s@<>,;"']+\.[^\s@<>,;"']+/g, '[email redacted]')
+    .replace(/https?:\/\/\S+/gi, '[url redacted]')
+    .slice(0, 160);
 }
 
 function str(v) {

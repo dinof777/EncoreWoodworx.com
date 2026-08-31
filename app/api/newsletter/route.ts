@@ -31,17 +31,33 @@ export async function POST(req: Request) {
   // Say so plainly rather than accepting an address we would drop — the previous version
   // of this form told people they were subscribed and discarded the address client-side.
   if (!intakeConfigured()) {
+    // The visitor is told plainly, but an unconfigured intake is silent from the operator's
+    // side unless it is said out loud here — the 503 alone reads as an ordinary refusal.
+    console.error("[newsletter] intake not configured — set APPS_SCRIPT_INTAKE_URL/SECRET");
     return NextResponse.json({ error: "not_configured" }, { status: 503 });
   }
 
   const result = await deliverIntake({ type: "newsletter", name, email, source: "/newsletter" });
   if (!result.ok) {
     if (result.reason === INTAKE_NOT_CONFIGURED) {
+      // Reachable when the configuration disappears between the check above and the call.
+      console.error("[newsletter] intake not configured — set APPS_SCRIPT_INTAKE_URL/SECRET");
       return NextResponse.json({ error: "not_configured" }, { status: 503 });
     }
     console.error("[newsletter] delivery failed", intakeLog({ reason: result.reason }));
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 502 });
   }
+
+  // Same as /api/contact: the row is written, so the signup stands — but a notification
+  // that never went out is an operator problem and must not pass silently.
+  if (result.notified === false) {
+    console.error(
+      "[newsletter] signup stored but the operator notification did not send",
+      intakeLog({ email, notified: false }),
+    );
+  }
+
+  console.log("[newsletter] signup delivered", intakeLog({ email, notified: result.notified }));
 
   return NextResponse.json({ ok: true });
 }

@@ -46,6 +46,13 @@ function consoleCalls(source: string): string[] {
 const PII_IDENTIFIERS = [/\bemail\b/, /\bname\b/, /\bmessage\b/, /\bphone\b/, /\bbody\b/];
 
 /**
+ * Note for whoever this fails on: the whole `console.*(...)` call is scanned, the human
+ * message literal included — so "the notification email failed" trips it just as a bare
+ * `email` variable would. Reword the message. Loosening this list to only look at the
+ * argument object is how the check stops catching the thing it exists to catch.
+ */
+
+/**
  * Blank out `intakeLog(...)` and `redact(...)` spans, so what remains is only what a
  * route hands straight to `console.*`. Passing `email` *into* the sanitiser is the
  * point of it; passing it around the sanitiser is the defect.

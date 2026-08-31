@@ -4,7 +4,7 @@ The website for **Encore Woodworx** — a one-person custom woodworking shop in 
 Lauderdale, Florida, building bespoke epoxy river tables, live-edge furniture, sliding
 barn doors, custom countertops and wood-and-steel railings.
 
-Live at **[encorewoodworx.com](https://encorewoodworx.com)**.
+Live at **[www.encorewoodworx.com](https://www.encorewoodworx.com)** — the apex redirects here.
 
 ## Stack
 
@@ -23,6 +23,7 @@ npm run dev     # http://localhost:3030
 npm run build   # production build
 npm start       # serve the production build on :3030
 npm run lint
+npm test        # 91 tests — Node's own runner, not vitest. See "Tests" below.
 npm run photos  # process the photos/ drop folder — see "Photography" below
 ```
 
@@ -77,27 +78,35 @@ APPS_SCRIPT_INTAKE_SECRET=
 
 ## Documentation
 
-Three docs carry the project, and they are meant to be kept current:
+Four docs carry the project, and they are meant to be kept current:
 
 | File | What it covers |
 |---|---|
 | **[`DESIGN.md`](./DESIGN.md)** | The design system — palette, type scale, spacing, effects, components, brand voice. The human-readable source of truth that `styles/tokens/` implements. |
 | **[`SITE.md`](./SITE.md)** | The architecture map — every route and its rendering mode, the data sources, integrations, key modules, roadmap. |
 | **[`.design/`](./.design)** | Design briefs and reviews, with the screenshots they reference. |
+| **[`STATUS.md`](./STATUS.md)** | The board — what is in flight, what is blocked on a decision, what is settled. Not a changelog. |
 
 ## Layout
 
 ```
+proxy.ts         route gating. Next 16 renamed `middleware` to `proxy`; a middleware.ts
+                 here is silently ignored. Blocks /preview/* off the public site
 app/
   (main)/        the public site — home, services, shop, shop-tips, contact, basket
-  (preview)/     frozen V2/V3 aesthetic explorations, excluded from indexing
-  api/contact/   inquiry handler
+  (preview)/     frozen V2/V3 aesthetic explorations — 404 to the public
+  api/contact/   inquiry handler        api/newsletter/  signup handler
   llms.txt/      AI-crawler manifest, computed from the same modules as the pages
   sitemap.ts     robots.ts
 components/      Nav, Footer, Section primitives, the project-basket flow, forms
-lib/             etsy.ts (RSS mirror) · blog.ts (JSON posts) · intake.ts (form delivery)
+lib/             etsy.ts (RSS mirror) · blog.ts (JSON posts) · photos.ts (the library)
+                 business.ts (shop facts) · intake.ts (form delivery)
+                 spam.ts · logSafe.ts · previewGate.ts — policy, kept out of next/* so
+                 the Node test runner can reach it
+  __tests__/     the suites; helpers/ is a subdir so the test glob skips it
 scripts/
   apps-script/   Code.gs — the Google Apps Script that receives form submissions
+docs/            write-ups for individual fixes
 styles/
   tokens/        design tokens — fonts, colors, typography, spacing, effects
   base.css       element defaults        -> @layer base
@@ -120,6 +129,27 @@ components, then bridges the palette into `@theme`. It holds no design values of
 
 Colours are consumed as `bg-[color:var(--token)]` rather than through Tailwind colour
 utilities, so a palette change in `styles/tokens/colors.css` propagates on its own.
+
+## Tests
+
+```bash
+npm test
+```
+
+91 tests, 0 failures. The runner is **Node's own** —
+`node --experimental-strip-types --test lib/__tests__/*.test.ts`. **vitest is not a
+dependency**; reaching for it produces a red that says nothing about the code.
+
+Two consequences of stripping types rather than compiling: bare `next/server` does not
+resolve outside a bundler, and there is no JSX transform, so no `.tsx` import. Policy worth
+testing therefore lives in a plain `lib/*.ts` and the route handlers and `proxy.ts` stay thin
+adapters over it. `SITE.md` lists what each suite covers.
+
+One of them is worth knowing about before you edit a form endpoint: `logSafe.test.ts` reads
+the source of every route under `app/api/` and fails if `email`, `name`, `message`, `phone`
+or `body` appears in a `console.*` call outside the `intakeLog(...)` sanitiser — **the human
+message string included**. If it fails on a line you believe is clean, reword the message;
+loosening the check is how it stops catching the thing it exists to catch.
 
 ## Notes
 

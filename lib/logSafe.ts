@@ -24,7 +24,7 @@ import { createHash } from "node:crypto";
  * An allowlist rather than a denylist on purpose: adding a field to a log call should
  * fail closed and drop it, never leak it because nobody remembered to ban it.
  */
-const SAFE_KEYS = new Set(["messageLength", "basketCount", "source", "status"]);
+const SAFE_KEYS = new Set(["messageLength", "basketCount", "source", "status", "notified"]);
 
 /** Longest a free-text `reason` may be before it is cut. */
 const REASON_MAX = 160;

@@ -1,6 +1,6 @@
 # Encore Woodworx — Status Board
 
-**Last reconciled:** 2026-08-29
+**Last reconciled:** 2026-08-31
 
 This is the website for **Encore Woodworx**, Dino's one-person custom woodworking shop in Fort
 Lauderdale. It is live to the public at <https://www.encorewoodworx.com>. It is a Next.js site
@@ -15,10 +15,11 @@ request. Where something could **not** be checked, the entry says so rather than
 **Read this first: the repo sat quiet from 2026-07-30 until this board went up on 2026-08-29,
 and that is not a warning sign here.** Nothing was abandoned half-built. There is no work
 sitting on this laptop that does not also exist on GitHub, there are no saved-aside changes,
-and the test suite passes. Two fixes have shipped since — the `/preview` design mock-ups are
-now blocked from the public, and enquirers' email addresses no longer reach the hosting logs;
-both verified live (see Settled). The site is finished and public. What follows is the genuine
-list of loose ends.
+and the test suite passes. Four fixes have shipped since — the `/preview` design mock-ups are
+now blocked from the public, enquirers' email addresses no longer reach the hosting logs, every
+submission is labelled with the business it belongs to now that the intake Sheet is shared with
+`sfci-website`, and a notification email that fails is no longer swallowed (see Settled). The
+site is finished and public. What follows is the genuine list of loose ends.
 
 **One structural fact worth knowing before anything else:** there is no database and no
 payment code anywhere in this project. The shop page is a read-only mirror of the public Etsy
@@ -46,17 +47,19 @@ board sits.
 
 Verified rather than assumed:
 
-- `git branch -vv --all` shows three branches — `main`, `fix/hide-preview-mockups` and
-  `fix/no-pii-in-logs`. **Every one of them is pushed**, and `origin/main` carries `b850207`, the
-  logging fix (plus this board update). **There is no local-only work** — nothing on this laptop that is not also on
-  GitHub. This is the check that matters after a disk failure, and it comes back clean. (The
-  *local* `main` pointer reads "behind 3"; that is a stale local reference, not missing work —
-  `origin/main` is ahead of it, not the other way round.)
+- `git branch -vv --all` shows four branches — `main`, `fix/hide-preview-mockups`,
+  `fix/no-pii-in-logs` and `feat/shared-intake-site-label`. **Every one of them is pushed**, and
+  local `main` and `origin/main` are level. **There is no local-only work** — nothing on this
+  laptop that is not also on GitHub. This is the check that matters after a disk failure, and it
+  comes back clean.
+- **A warning for the next session, learned the hard way on 2026-08-31:** local `main` was **five
+  commits behind** `origin/main` at the start of that session, and the working tree looked
+  finished and consistent while being two shipped fixes out of date. A worker who reads only the
+  files can waste a session re-doing work that is already live. `git fetch` **first**, every time.
 - `git status --short` shows only untracked scratch files left by earlier sessions
   (`capture.mjs`, two `.png` renders, `.claude-docs/`). Nothing part-built is tracked.
 - `git stash list` is empty — no changes were shelved and forgotten.
 - There is one working folder and **0** tags.
-- Last commit landed **2026-08-29** (`b850207`, the logging fix).
 
 ---
 
@@ -81,22 +84,68 @@ last recorded exit code is **0**, though its log files no longer exist, so "0" m
 
 | # | Item |
 |---|---|
-| 1 | [MAJOR] [since 2026-08-29] **Almost nothing is covered by automated tests.** The test suite runs and is green — re-run today: **61 tests, 61 passed, 0 failed, 0 skipped** (15 originally; +25 for the preview gate, +21 for the log-redaction fix, both shipped today). So three things are now covered — the spam filter on the forms, route gating, and keeping personal data out of the logs — and the other five pieces of working logic still have no tests at all: reading the Etsy catalogue, reading the Shop Tips articles, choosing which workshop photos to show, delivering an enquiry, and the shop's own facts used by the Google listing markup. The practical consequence is that a future change can quietly break the shop page or the enquiry hand-off and nothing will say so. Owner: **Theo** (TypeScript/JavaScript test engineering). |
-| 2 | [MINOR] [since 2026-08-29] **The project's own architecture document is out of date about tests.** `SITE.md` ends with a roadmap saying "Test coverage. There is none today." That was true when written; it is not true now — see finding #1. A document that is wrong in a checkable way teaches readers not to trust the rest of it. Owner: **Wren** (docs). |
-| 3 | [MINOR] [since 2026-08-29] **A grammar slip on a page that only machines read.** The live `/llms.txt` — the summary page written for AI crawlers — currently reads "5 handcrafted wood pieces, 4 shop tees, **1 other items**". The counts are computed from the live catalogue, so the number is right; only the plural is wrong. Verified by fetching the live page and by reading `app/llms.txt/route.ts` line 25, where the label is a fixed string with no singular form. |
-| 4 | [MINOR] [since 2026-08-29] **This project's safety wall does not cover three of Dino's other projects.** `.claude/settings.local.json` in this folder is the guard that stops a session opened here from accidentally editing a different project — the protection added in August after concurrent sessions damaged each other's work. Verified by comparing it against the actual folder list: it blocks 17 folders but **omits `Golf-monitor`, `Golf_tour_www` and `cre-prospecting-app-video`**, plus two temporary working copies of the CRE marketing site. A session in this folder could therefore still write into those. Owner: **Cal** (infrastructure and agent-config hygiene). |
-| 5 | [MINOR] [since 2026-08-29] **This board is invisible to the project's own file rules and had to be forced into version control.** `.gitignore` here hides all documents by default — a deliberate choice, so agent-instruction files never ship in this public repo — and then lets specific ones back in by name (`README.md`, `DESIGN.md`, `SITE.md`). `STATUS.md` is not on that list, so committing it required an explicit override. It is committed and tracked now and will behave normally from here, but the rule file should say so out loud. The fix is one line: add `!STATUS.md` to the allow-list in `.gitignore`. |
-| 6 | [MINOR] [since 2026-08-29] **Five leftover starter-kit graphics are still published on the live site.** `public/` still contains `next.svg`, `vercel.svg`, `file.svg`, `globe.svg` and `window.svg` from the original Create-Next-App template. Verified: **zero** references to any of them anywhere in the site's code. They are dead weight served from a public address, and two of them carry another company's logo. Safe to delete. |
-| 7 | [MINOR] [since 2026-08-29] **There is still no proper logo file.** `public/logo.png` is a 490 KB photograph-style image with a solid background. This is item 1 on `SITE.md`'s own roadmap, recorded there by whoever built the site: placements on dark backgrounds have to invert it as a workaround, and it turns muddy below about 48 pixels. A vector version would fix both and weigh a fraction as much. Owner: needs a designer — **Ivy** to specify, no one on the roster to draw it; this may be an outside job. |
-| 8 | [MINOR] [since 2026-08-29] **Three design-review findings were recorded and never closed.** From `.design/kraft-and-chalk/DESIGN_REVIEW.md` (2026-07-27), re-checked against the code today rather than taken on trust: (a) a set of named sizes for headings and spacing is defined but **unused** — verified, 5 of them have zero uses, so the design document claims a system the pages do not actually follow; (b) the site has **no dark mode** — verified, zero rules for it — which the review says is by design, not a defect, and is recorded only so it is not rediscovered as a bug; (c) the soft focus highlight `--ring-focus` is documented as too faint to serve as a keyboard focus indicator on its own. The review's serious findings — the colour-contrast failures, the tablet layout overflow, the touch targets, the reduced-motion support — were **all fixed and verified** (see Settled). Owner: **Ivy** to decide between wiring the unused sizes in or trimming them out. |
-| 9 | [MINOR] [since 2026-08-29] **The 63 workshop photographs carry no descriptions.** Verified in `public/photos/manifest.json`: every one of the 63 entries has an empty description field. On the pages where they are used they sit behind text as a backdrop, and an empty description is the technically correct way to mark a decorative image — so this is not an accessibility failure today. But the field exists, is filled in for nothing, and the homepage's rotating hero is a real photograph of Dino's work being announced to screen-reader users as decoration. Worth a decision the next time photos are touched. |
+| 1 | [MAJOR] [since 2026-08-29] **Several pieces of working logic are still uncovered by automated tests.** The suite runs and is green — re-run 2026-08-31: **91 tests, 91 passed, 0 failed, 0 skipped** (15 originally; +25 preview gate, +21 log redaction, +17 intake site label, +13 intake notification). Five things are now covered — the spam filter, route gating, keeping personal data out of the logs, the shared-Sheet site label, and the enquiry hand-off including a failed notification — and **three** pieces of logic still have none: reading the Etsy catalogue, reading the Shop Tips articles, and choosing which workshop photos to show. Nothing exercises a *rendered page*, and the Node runner has no JSX transform, so that needs a different tool rather than another suite alongside these. The practical consequence is that a future change can quietly break the shop page or the enquiry hand-off and nothing will say so. Owner: **Theo** (TypeScript/JavaScript test engineering). |
+| 2 | [MINOR] [since 2026-08-29] **A grammar slip on a page that only machines read.** The live `/llms.txt` — the summary page written for AI crawlers — currently reads "5 handcrafted wood pieces, 4 shop tees, **1 other items**". The counts are computed from the live catalogue, so the number is right; only the plural is wrong. Verified by fetching the live page and by reading `app/llms.txt/route.ts` line 25, where the label is a fixed string with no singular form. |
+| 3 | [MINOR] [since 2026-08-29] **This board is invisible to the project's own file rules and had to be forced into version control.** `.gitignore` here hides all documents by default — a deliberate choice, so agent-instruction files never ship in this public repo — and then lets specific ones back in by name (`README.md`, `DESIGN.md`, `SITE.md`). `STATUS.md` is not on that list, so committing it required an explicit override. It is committed and tracked now and will behave normally from here, but the rule file should say so out loud. The fix is one line: add `!STATUS.md` to the allow-list in `.gitignore`. |
+| 4 | [MINOR] [since 2026-08-29] **Five leftover starter-kit graphics are still published on the live site.** `public/` still contains `next.svg`, `vercel.svg`, `file.svg`, `globe.svg` and `window.svg` from the original Create-Next-App template. Verified: **zero** references to any of them anywhere in the site's code. They are dead weight served from a public address, and two of them carry another company's logo. Safe to delete. |
+| 5 | [MINOR] [since 2026-08-29] **There is still no proper logo file.** `public/logo.png` is a 490 KB photograph-style image with a solid background. This is item 1 on `SITE.md`'s own roadmap, recorded there by whoever built the site: placements on dark backgrounds have to invert it as a workaround, and it turns muddy below about 48 pixels. A vector version would fix both and weigh a fraction as much. Owner: needs a designer — **Ivy** to specify, no one on the roster to draw it; this may be an outside job. |
+| 6 | [MINOR] [since 2026-08-29] **Three design-review findings were recorded and never closed.** From `.design/kraft-and-chalk/DESIGN_REVIEW.md` (2026-07-27), re-checked against the code today rather than taken on trust: (a) a set of named sizes for headings and spacing is defined but **unused** — verified, 5 of them have zero uses, so the design document claims a system the pages do not actually follow; (b) the site has **no dark mode** — verified, zero rules for it — which the review says is by design, not a defect, and is recorded only so it is not rediscovered as a bug; (c) the soft focus highlight `--ring-focus` is documented as too faint to serve as a keyboard focus indicator on its own. The review's serious findings — the colour-contrast failures, the tablet layout overflow, the touch targets, the reduced-motion support — were **all fixed and verified** (see Settled). Owner: **Ivy** to decide between wiring the unused sizes in or trimming them out. |
+| 7 | [MINOR] [since 2026-08-29] **The 63 workshop photographs carry no descriptions.** Verified in `public/photos/manifest.json`: every one of the 63 entries has an empty description field. On the pages where they are used they sit behind text as a backdrop, and an empty description is the technically correct way to mark a decorative image — so this is not an accessibility failure today. But the field exists, is filled in for nothing, and the homepage's rotating hero is a real photograph of Dino's work being announced to screen-reader users as decoration. Worth a decision the next time photos are touched. |
 
 ---
 
 ## Settled
 
-Done **and** verified on 2026-08-29. Prune after about a week.
+Done **and** verified — the 2026-08-31 entries first, then the 2026-08-29 ones. Prune after
+about a week. Where an entry names a figure measured when *that* fix shipped, it is left as
+the record of that run; a claim about what is true **now** carries today's date.
 
+- **A notification email that fails is no longer swallowed — shipped 2026-08-31, verified by
+  test; the Google side needs a redeploy before it is live.** This is the last surviving instance
+  of the defect this board was opened for. The Next.js half was already fixed: `/api/contact`
+  answers **502** and the visitor is told to email Dino directly, so the site does not claim a
+  delivery it did not make. But the Apps Script behind it still caught a failed `MailApp.sendEmail`
+  and answered `ok: true` anyway — so if the row was written and only the *email* failed, the
+  enquiry sat in a Sheet nobody had been told to look at, and every layer above reported success.
+  The fix does **not** fail the request (the row is the durable record, and telling a visitor
+  their enquiry was lost when it had landed would be its own lie): the script now returns
+  `notified: false` alongside `ok: true`, `deliverIntake` carries it through, and both routes log
+  it at **error** level where the hosting log surfaces it. A script deployed before the field
+  omits it, which reads as *unknown* and never as *failed*, so the two sides can be redeployed in
+  either order. **`scripts/apps-script/Code.gs` is a template in this public repo — the change is
+  only live once Dino pastes it into the Apps Script editor and re-deploys the existing
+  deployment** (Deploy → Manage deployments → edit → New version, which keeps the URL stable).
+  Until then the site behaves exactly as it does today. Verified by test, not by claim: **13 new
+  tests** in `lib/__tests__/intakeNotify.test.ts`, which evaluate the *real* `Code.gs` with the
+  Google services stubbed — a re-typed copy would pass while the script drifted. They pin that the
+  row is still written when mail throws, that `notified: false` comes back, and that an older
+  deployment's silence is not read as a failure.
+- **Two more logging leaks closed, and the redaction now runs at both ends — shipped 2026-08-31.**
+  Beyond the four sites the previous session fixed: `/api/newsletter` returned **503** on an
+  unconfigured intake while logging **nothing at all**, so from an operator's side that failure
+  was silent (both paths now log it, matching `/api/contact`); and `Code.gs` logged
+  `'notify failed: ' + err` raw, where a Google exception routinely quotes the address it choked
+  on. `Code.gs` now carries its own `safeError()` — the same address-and-URL redaction as
+  `lib/logSafe.ts` — applied both to that log line **and** to the error string it returns to the
+  site, so the address is stripped on the Google side before it can reach a Vercel log. `notified`
+  was added to the `logSafe` allowlist so the outcome is visible while the address still is not.
+  A trap worth knowing: the guard test scans the **whole** `console.*` call, the human message
+  string included, so a message reading "the notification email failed" fails it exactly as a bare
+  `email` variable would. Reword the message; loosening the check is how it stops working.
+- **`SITE.md` and `README.md` were wrong in checkable ways and are now correct — shipped
+  2026-08-31.** The headline error was `SITE.md`'s roadmap saying "Test coverage. There is none
+  today" against a green 91-test suite. Six more were found by checking every claim in the file
+  against the code rather than only the one that was reported: `NewsletterForm` was documented as
+  posting to `/api/contact` (it has never done so — it posts to `/api/newsletter`); `/services`
+  was documented as a hardcoded page array when it has read `lib/business.ts` since `27597a5`;
+  "Two read-only sources" headed a list of four; `proxy.ts` — the file that gates every request to
+  `/preview` — was absent from the map entirely, as were `lib/spam.ts`, `lib/logSafe.ts`,
+  `lib/previewGate.ts`, `lib/intake.ts`, `components/SpamGuardFields.tsx` and the `docs/` folder;
+  and the preview group was described as merely un-indexed when it is now blocked outright.
+  `README.md` omitted `npm test` from the only list of commands it gives, said "Three docs" over a
+  four-row table, and carried a layout tree predating `proxy.ts` and `/api/newsletter`. Both files
+  now carry a Tests section naming the runner, because reaching for vitest here produces a red
+  that says nothing about the code.
 - **The site is live and every public page loads.** Checked one at a time against
   `https://www.encorewoodworx.com`: home, `/services`, `/shop`, `/shop-tips`, `/contact`,
   `/basket`, `/live-blended`, `/llms.txt`, `/robots.txt` and `/sitemap.xml` — **all HTTP 200**.
@@ -115,7 +164,8 @@ Done **and** verified on 2026-08-29. Prune after about a week.
   in place of the address — an operator can still tie a log line to a submission and correlate two
   lines about the same enquirer, without the address itself being in the log. Verified by test:
   `npm test` — this repo's **Node test runner**, not vitest — exits **0** with **61 passed, 0
-  failed, 0 skipped**, up from 40 (21 new tests, `lib/__tests__/logSafe.test.ts`). The guard was
+  failed, 0 skipped**, up from 40 (21 new tests, `lib/__tests__/logSafe.test.ts`) — 91 today,
+  after the intake-notification work below. The guard was
   proved to bite: deliberately breaking the redaction fails **5 of the 61**, so the suite fails
   when an address would reach a log rather than merely passing alongside the fix. `npx tsc
   --noEmit` exits **0**. Verified against the live site **after the deploy landed**, not against
@@ -135,8 +185,7 @@ Done **and** verified on 2026-08-29. Prune after about a week.
   still return **200**, so the gate blocks the mock-ups without over-blocking the real site.
   Verified by test: `npm test` — this repo's **Node test runner**, not vitest (`node
   --experimental-strip-types --test lib/__tests__/*.test.ts`) — exits **0**; the suite was **40
-  passed** when the gate shipped and is **61 passed, 0 failed, 0 skipped** now that the logging
-  fix has landed on top of it. Running `vitest` here reports a false red; it is not this repo's
+  passed** when the gate shipped and is **91 passed, 0 failed, 0 skipped** today. Running `vitest` here reports a false red; it is not this repo's
   runner. The guard was proved to bite in both directions by the session that shipped it:
   deliberately breaking the gate fails **6** of the gate-era 40, so the tests fail when the
   mock-ups are exposed rather than merely passing alongside the fix. (That mutation was not re-run
@@ -163,10 +212,10 @@ Done **and** verified on 2026-08-29. Prune after about a week.
   website are met here. `README.md` is also real, not template boilerplate.
 - **Everything that can be run, passes.** Production build exits **0** (30 pages generated); the
   code-quality checker `npm run lint` exits **0** with no complaints; the test suite exits **0**
-  with **61 passed**, 0 failed, **0 skipped** (re-run 2026-08-29; it was 15 before the preview
-  gate landed and 40 before the logging fix), and the type-checker `npx tsc --noEmit` exits **0**
-  (re-run 2026-08-29). The build and lint figures date from the 2026-07-30 state and were not
-  re-run in this reconcile.
+  with **91 passed**, 0 failed, **0 skipped** (re-run 2026-08-31; it was 15 before the preview
+  gate landed, 40 before the logging fix, 78 before the intake-notification fix), and the
+  type-checker `npx tsc --noEmit` exits **0**. Build, lint, types and tests were **all re-run on
+  2026-08-31** and all four are green.
 - **There is nothing left half-written in the code.** A search across every source, style and
   data file for the usual markers developers leave behind — `TODO`, `FIXME`, `XXX`, `HACK` —
   returned **zero** matches.
@@ -195,11 +244,22 @@ Done **and** verified on 2026-08-29. Prune after about a week.
   that put a scrollbar on every page at exactly tablet width was found and fixed; touch targets
   went from 18 failures to 0; and support for visitors who ask their device to reduce motion was
   added — verified today as still present in the stylesheet.
-- **The cross-project safety wall is installed here** — a session opened in this folder is
-  blocked from editing 17 other project folders. Three folders are missing from that list; that
-  gap is Queued #4 above, not a reason to call the wall absent.
+- **The cross-project safety wall is installed here and no longer has holes in it.** A session
+  opened in this folder is blocked from writing into **every** other folder under `~/dev`.
+  Regenerated 2026-08-31 from the live directory listing rather than edited by hand: **22 sibling
+  paths**, up from 17 — the five that were missing are `Golf-monitor`, `Golf_tour_www`,
+  `cre-prospecting-app-video`, `_status-drafts` and `_superseded-2026-08-07`. Two further facts
+  came out of doing it. `~/dev/cre-app` no longer exists at that path — it sits inside
+  `_superseded-2026-08-07/`, which is now denied — and its old rule was **kept anyway**, because
+  a rule for a path that does not exist costs nothing while removing one is the only direction
+  that can weaken a wall. And the wall was stale in a second, worse way than a missing folder:
+  `~/dev/CLAUDE.md` states the installed rules block `Edit`/`Write`/`NotebookEdit`, but only
+  `Edit` was ever listed, so `Write` — which creates and overwrites whole files without reading
+  them first — went straight through. All three tools are now covered: **66 deny rules**, and
+  `~/dev/_needs/`, the NEED drop-box, stays allowed for all three. The other repos' walls have
+  the same two gaps; each is its own session's to fix.
 
 ---
 
 *Board created 2026-08-29. It is tracked in git despite this project's rule of hiding documents
-by default — see Queued #5.*
+by default — see Queued #3.*

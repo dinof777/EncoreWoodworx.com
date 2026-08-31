@@ -82,9 +82,25 @@ export async function POST(req: Request) {
     );
   }
 
+  // Written to the Sheet, but the notification email did not go out — so the enquiry is
+  // sitting somewhere nobody was told to look. Not a 502: the visitor's message did land,
+  // and telling them it failed would be its own lie. It is an operator problem, so it is
+  // raised at error level where the hosting log surfaces it.
+  if (result.notified === false) {
+    console.error(
+      "[contact] inquiry stored but the operator notification did not send",
+      intakeLog({ email, notified: false, basketCount: basket.length }),
+    );
+  }
+
   console.log(
     "[contact] inquiry delivered",
-    intakeLog({ email, messageLength: message.length, basketCount: basket.length }),
+    intakeLog({
+      email,
+      messageLength: message.length,
+      basketCount: basket.length,
+      notified: result.notified,
+    }),
   );
 
   return NextResponse.json({ ok: true });

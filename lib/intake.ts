@@ -34,7 +34,14 @@ export type IntakePayload = {
   site?: string;
 };
 
-export type IntakeResult = { ok: true } | { ok: false; reason: string };
+/**
+ * `notified` is the outcome of the notification email the intake script sends after it has
+ * written the row. `undefined` means the deployed script predates the field and simply did
+ * not say — which is not the same as "it failed", and must not be reported as one.
+ */
+export type IntakeResult =
+  | { ok: true; notified?: boolean }
+  | { ok: false; reason: string };
 
 /** Missing configuration is reported distinctly so a route can answer 503 rather than 502. */
 export const INTAKE_NOT_CONFIGURED = "not_configured";
@@ -65,10 +72,15 @@ export async function deliverIntake(payload: IntakePayload): Promise<IntakeResul
 
     // The script always returns JSON, and reports its own failures in the body — a 200
     // alone does not mean the row was written.
-    const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    const data = (await res.json().catch(() => null)) as
+      | { ok?: boolean; error?: string; notified?: boolean }
+      | null;
     if (!data?.ok) return { ok: false, reason: data?.error ?? "intake rejected the submission" };
 
-    return { ok: true };
+    // The row is written — that is the durable half and the visitor is told the truth. But
+    // if the notification email failed, the enquiry is sitting in a Sheet nobody was told
+    // about, so the caller is handed that fact rather than a bare success.
+    return typeof data.notified === "boolean" ? { ok: true, notified: data.notified } : { ok: true };
   } catch (e) {
     const message = e instanceof Error ? e.message : "unknown error";
     return { ok: false, reason: `request failed: ${message}` };

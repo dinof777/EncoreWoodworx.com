@@ -222,6 +222,15 @@ instead — that is what caught the header overflowing by 11px at exactly 768px,
 why the desktop nav switches on at `lg` rather than `md`. Layout is verified clean at
 320 / 375 / 414 / 640 / 768 / 820 / 1024 / 1280.
 
+**The same trap catches headless screenshots, and it lies in the alarming direction.**
+`--window-size=390,844` does not give a 390px CSS viewport: headless Chrome enforces a
+minimum window width of about 500px on macOS, so the page lays out at 500px and the capture
+then crops to 390 — which looks exactly like clipped text and broken CSS. Measured
+2026-08-31 on `/contact`: `--window-size` alone reported a 500px-wide page with the hero
+heading cut mid-word, while `Emulation.setDeviceMetricsOverride` on the same page reported
+`scrollWidth` 390 and **zero** overflowing elements. Set the device metrics before
+navigating, or you will file a bug against a page that is fine.
+
 ## Tests
 
 `npm test` → `node --experimental-strip-types --test lib/__tests__/*.test.ts`.

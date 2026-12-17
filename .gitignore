@@ -40,13 +40,19 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# markdown — private by default, so agent-guidance files (CLAUDE.md, AGENTS.md)
-# never ship in this public repo. Project documentation is opted back in below.
+# markdown is ignored by default. Project documentation, including the
+# reuse-first rule, is opted back in below.
 *.md
 !README.md
 !DESIGN.md
 !SITE.md
 !.design/**/*.md
+# Public inventory and the reuse-first rule. Other markdown stays ignored.
+!CLAUDE.md
+!AGENTS.md
+!FEATURES.md
+!docs/patterns.md
+!.github/pull_request_template.md
 
 # editor + os cruft
 .idea/

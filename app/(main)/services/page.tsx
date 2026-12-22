@@ -3,12 +3,12 @@ import { Section, SectionHeader, Eyebrow } from "@/components/Section";
 import { SERVICES as services } from "@/lib/business";
 import { PageHeroPhoto } from "@/components/PageHeroPhoto";
 import { SERVICES_PAGE } from "@/lib/content";
-import { pageAlternates } from "@/lib/publicPages";
+import { pageMetadata } from "@/lib/publicPages";
 
 // Regenerate hourly so the hero photograph rotates through the library.
 export const revalidate = 3600;
 
-export const metadata = { alternates: pageAlternates("/services") };
+export const metadata = pageMetadata("/services");
 
 
 export default function Services() {

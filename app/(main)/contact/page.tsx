@@ -3,17 +3,12 @@ import { Section, Eyebrow } from "@/components/Section";
 import { ContactForm } from "@/components/ContactForm";
 import { PageHeroPhoto } from "@/components/PageHeroPhoto";
 import { CONTACT_PAGE } from "@/lib/content";
-import { pageAlternates } from "@/lib/publicPages";
+import { pageMetadata } from "@/lib/publicPages";
 
 // Regenerate hourly so the hero photograph rotates through the library.
 export const revalidate = 3600;
 
-export const metadata = {
-  alternates: pageAlternates("/contact"),
-  title: "Contact — Encore Woodworx",
-  description:
-    "Have an idea for a custom piece? Tell me about it. I answer every message.",
-};
+export const metadata = pageMetadata("/contact");
 
 export default function ContactPage() {
   return (

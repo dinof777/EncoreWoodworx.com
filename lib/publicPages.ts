@@ -11,7 +11,9 @@ import {
   BLENDED,
   CONTACT_PAGE,
   HOME,
+  META,
   MOTTO,
+  postTitle,
   PRODUCT,
   SERVICES_PAGE,
   SHOP_PAGE,
@@ -40,6 +42,15 @@ export const pageAlternates = (path: string) => ({
   types: { "text/markdown": markdownPath(path) },
 });
 
+/** Metadata for a fixed page: title, description, canonical address and share card. */
+export const pageMetadata = (path: keyof typeof META) => ({
+  ...META[path],
+  alternates: pageAlternates(path),
+  openGraph: { ...META[path], url: path, type: "website" as const, images: [SHARE_IMAGE] },
+});
+
+export const SHARE_IMAGE = "/logo.png";
+
 const doc = (...blocks: (string | false | undefined)[]) =>
   blocks.filter(Boolean).join("\n\n") + "\n";
 
@@ -64,8 +75,7 @@ function staticPages(listings: EtsyListing[], posts: BlogPost[]): PublicPage[] {
   return [
     {
       path: "/",
-      title: "Home",
-      description: "What the shop makes, how a commission works, and the four-step sketch-to-delivery process.",
+      ...META["/"],
       changeFrequency: "weekly",
       priority: 1,
       markdown: () =>
@@ -85,8 +95,7 @@ function staticPages(listings: EtsyListing[], posts: BlogPost[]): PublicPage[] {
     },
     {
       path: "/services",
-      title: "Services",
-      description: "The eight commission types — custom wood tables, epoxy river tables, live-edge furniture, sliding barn doors, wood & steel stair railings, custom countertops, lamps & lighting, and built-ins.",
+      ...META["/services"],
       changeFrequency: "monthly",
       priority: 0.9,
       markdown: () =>
@@ -102,8 +111,7 @@ function staticPages(listings: EtsyListing[], posts: BlogPost[]): PublicPage[] {
     },
     {
       path: "/shop",
-      title: "Shop",
-      description: "The live catalogue, mirrored from the Etsy storefront. Every piece is made to order.",
+      ...META["/shop"],
       changeFrequency: "daily",
       priority: 0.9,
       markdown: () =>
@@ -117,8 +125,7 @@ function staticPages(listings: EtsyListing[], posts: BlogPost[]): PublicPage[] {
     },
     {
       path: "/shop-tips",
-      title: "Shop Tips",
-      description: "Workshop notes on wood selection, finishing, tools, and care.",
+      ...META["/shop-tips"],
       changeFrequency: "weekly",
       priority: 0.7,
       markdown: () =>
@@ -134,8 +141,7 @@ function staticPages(listings: EtsyListing[], posts: BlogPost[]): PublicPage[] {
     },
     {
       path: "/contact",
-      title: "Contact",
-      description: "Commission enquiries, workshop hours, and location.",
+      ...META["/contact"],
       changeFrequency: "monthly",
       priority: 0.8,
       markdown: () =>
@@ -151,8 +157,7 @@ function staticPages(listings: EtsyListing[], posts: BlogPost[]): PublicPage[] {
     },
     {
       path: "/basket",
-      title: "Project Basket",
-      description: "Collect several pieces and send them as one commission enquiry, quoted together.",
+      ...META["/basket"],
       changeFrequency: "monthly",
       priority: 0.4,
       markdown: () =>
@@ -165,8 +170,7 @@ function staticPages(listings: EtsyListing[], posts: BlogPost[]): PublicPage[] {
     },
     {
       path: "/live-blended",
-      title: "Live Blended",
-      description: "The story behind the shop's step-parent tee designs.",
+      ...META["/live-blended"],
       changeFrequency: "monthly",
       priority: 0.5,
       markdown: () =>
@@ -206,7 +210,7 @@ function listingPage(l: EtsyListing): PublicPage {
 function postPage(p: BlogPost): PublicPage {
   return {
     path: `/shop-tips/${p.slug}`,
-    title: p.title,
+    title: postTitle(p.title),
     description: p.excerpt ?? p.category,
     changeFrequency: "yearly",
     priority: 0.5,

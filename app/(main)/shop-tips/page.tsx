@@ -4,17 +4,12 @@ import { Section, SectionHeader, Eyebrow } from "@/components/Section";
 import { getAllPosts, formatDate } from "@/lib/blog";
 import { PageHeroPhoto } from "@/components/PageHeroPhoto";
 import { TIPS_PAGE } from "@/lib/content";
-import { pageAlternates } from "@/lib/publicPages";
+import { pageMetadata } from "@/lib/publicPages";
 
 // Regenerate hourly so the hero photograph rotates through the library.
 export const revalidate = 3600;
 
-export const metadata = {
-  alternates: pageAlternates("/shop-tips"),
-  title: "Shop Tips — Encore Woodworx",
-  description:
-    "Notes from the workshop on tools, finishes, and how to care for handcrafted wood furniture.",
-};
+export const metadata = pageMetadata("/shop-tips");
 
 export default async function ShopTipsPage() {
   const posts = await getAllPosts();

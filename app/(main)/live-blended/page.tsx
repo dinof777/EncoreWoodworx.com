@@ -3,16 +3,11 @@ import { Section, SectionHeader, Eyebrow } from "@/components/Section";
 import { getListings } from "@/lib/etsy";
 import Image from "next/image";
 import { BLENDED } from "@/lib/content";
-import { pageAlternates } from "@/lib/publicPages";
+import { pageMetadata } from "@/lib/publicPages";
 
 export const revalidate = 3600;
 
-export const metadata = {
-  alternates: pageAlternates("/live-blended"),
-  title: "Live Blended — A Side Project · Encore Woodworx",
-  description:
-    "Why a woodworking shop sells step-parent t-shirts: the story behind Live Blended, a side project to give every Stad and Stom the recognition they've earned.",
-};
+export const metadata = pageMetadata("/live-blended");
 
 export default async function LiveBlendedPage() {
   const listings = await getListings();

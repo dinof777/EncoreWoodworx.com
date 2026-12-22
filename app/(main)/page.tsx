@@ -5,11 +5,11 @@ import { HeroSlideshow } from "@/components/HeroSlideshow";
 import { getListings } from "@/lib/etsy";
 import { shufflePhotos, rotationBucket } from "@/lib/photos";
 import { HOME, MOTTO } from "@/lib/content";
-import { pageAlternates } from "@/lib/publicPages";
+import { pageMetadata } from "@/lib/publicPages";
 
 export const revalidate = 3600;
 
-export const metadata = { alternates: pageAlternates("/") };
+export const metadata = pageMetadata("/");
 
 
 

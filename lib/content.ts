@@ -5,9 +5,50 @@
 
 export const MOTTO = "When your roots are deep, there is no reason to fear the wind.";
 
+/** Each fixed page's title and description, used by the page, its share card and llms.txt. */
+export const META = {
+  "/": {
+    title: "Custom Wood Furniture in Fort Lauderdale | Encore Woodworx",
+    description:
+      "Custom epoxy river tables, live-edge furniture, barn doors and countertops, handmade in Fort Lauderdale. Delivered locally. Ask me for a quote.",
+  },
+  "/services": {
+    title: "Custom Woodwork Services in Fort Lauderdale | Encore Woodworx",
+    description:
+      "Custom wood and steel work, from dining tables to stair railings, made in Fort Lauderdale for South Florida homes and businesses. Send me your idea.",
+  },
+  "/shop": {
+    title: "Handmade Wood Furniture and Decor | Encore Woodworx",
+    description:
+      "Handmade wood furniture and decor from a Fort Lauderdale workshop. Browse the pieces and buy through Etsy, with shipping across the US.",
+  },
+  "/shop-tips": {
+    title: "Woodworking Shop Tips | Encore Woodworx",
+    description:
+      "Notes from a Fort Lauderdale woodshop on tools, finishes and caring for handmade wood furniture.",
+  },
+  "/contact": {
+    title: "Custom Woodwork Quote in Fort Lauderdale | Encore Woodworx",
+    description:
+      "Tell me what you want built. I deliver around Fort Lauderdale and ship across the US through Etsy. I answer every message.",
+  },
+  "/basket": {
+    title: "Your Custom Project Quote | Encore Woodworx",
+    description:
+      "Collect the custom wood pieces you like and send them to my Fort Lauderdale shop as one quote request.",
+  },
+  "/live-blended": {
+    title: "The Story Behind the Stad Step-Dad Tees | Encore Woodworx",
+    description:
+      "Why a Fort Lauderdale woodshop sells step-dad tees: the story behind the word Stad and the Live Blended side project.",
+  },
+} as const;
+
+export const postTitle = (title: string) => `${title} | Encore Woodworx`;
+
 export const HOME = {
   eyebrow: "Artisan Wooden Creations",
-  heading: "Unique handcrafted wooden furnishings for your home or business.",
+  heading: "Handcrafted wood furniture from Fort Lauderdale, for your home or business.",
   intro:
     "One workshop. One pair of hands. Every piece milled, joined, and finished by hand — built to be passed down.",
   storyTitle: "One shop, one pair of hands.",
@@ -92,7 +133,7 @@ export const HOME = {
 
 export const SERVICES_PAGE = {
   eyebrow: "Artisanal Woodcrafts",
-  heading: "Bespoke wooden creations, made for the way you live.",
+  heading: "Custom woodwork in Fort Lauderdale, made for the way you live.",
   intro:
     "There are very few things I won't take on. If you have an idea you want to bring to life, I'd love to help. Custom tables, desks, wood or steel stair railings, epoxy river tables, live-edge furniture, lamps — give me a call to talk through what you're thinking.",
   listTitle: "Eight things I do most — and a hundred I don’t list.",

@@ -2,17 +2,12 @@ import { Section, Eyebrow } from "@/components/Section";
 import { BasketView } from "@/components/BasketView";
 import { PageHeroPhoto } from "@/components/PageHeroPhoto";
 import { BASKET_PAGE } from "@/lib/content";
-import { pageAlternates } from "@/lib/publicPages";
+import { pageMetadata } from "@/lib/publicPages";
 
 // Regenerate hourly so the hero photograph rotates through the library.
 export const revalidate = 3600;
 
-export const metadata = {
-  alternates: pageAlternates("/basket"),
-  title: "Your Project — Encore Woodworx",
-  description:
-    "Review the custom pieces you're considering. Send the whole project to the shop as one inquiry.",
-};
+export const metadata = pageMetadata("/basket");
 
 export default function BasketPage() {
   return (

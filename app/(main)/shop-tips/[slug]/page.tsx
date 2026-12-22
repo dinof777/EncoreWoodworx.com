@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section, Eyebrow } from "@/components/Section";
 import { getAllPosts, getPostBySlug, formatDate } from "@/lib/blog";
-import { pageAlternates } from "@/lib/publicPages";
+import { pageAlternates, SHARE_IMAGE } from "@/lib/publicPages";
+import { postTitle } from "@/lib/content";
 
 export async function generateStaticParams() {
   const posts = await getAllPosts();
@@ -20,12 +21,12 @@ export async function generateMetadata({
   if (!post) return { title: "Not found — Encore Woodworx" };
   return {
     alternates: pageAlternates(`/shop-tips/${slug}`),
-    title: `${post.title} — Shop Tips · Encore Woodworx`,
+    title: postTitle(post.title),
     description: post.excerpt ?? post.body[0]?.slice(0, 160),
     openGraph: {
-      title: post.title,
+      title: postTitle(post.title),
       description: post.excerpt ?? post.body[0]?.slice(0, 160),
-      images: post.cover ? [{ url: post.cover }] : undefined,
+      images: [post.cover ?? SHARE_IMAGE],
       type: "article",
     },
   };

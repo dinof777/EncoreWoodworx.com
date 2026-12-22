@@ -4,16 +4,11 @@ import { getListings, type EtsyListing } from "@/lib/etsy";
 import { Section, SectionHeader, Eyebrow } from "@/components/Section";
 import { PageHeroPhoto } from "@/components/PageHeroPhoto";
 import { SHOP_PAGE } from "@/lib/content";
-import { pageAlternates } from "@/lib/publicPages";
+import { pageMetadata } from "@/lib/publicPages";
 
 export const revalidate = 3600;
 
-export const metadata = {
-  alternates: pageAlternates("/shop"),
-  title: "Shop — Encore Woodworx",
-  description:
-    "Handcrafted wooden pieces, made to order. Browse the workshop's current collection — checkout happens securely on Etsy.",
-};
+export const metadata = pageMetadata("/shop");
 
 export default async function ShopPage() {
   const listings = await getListings();

@@ -4,59 +4,14 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { HeroSlideshow } from "@/components/HeroSlideshow";
 import { getListings } from "@/lib/etsy";
 import { shufflePhotos, rotationBucket } from "@/lib/photos";
+import { HOME, MOTTO } from "@/lib/content";
+import { pageAlternates } from "@/lib/publicPages";
 
 export const revalidate = 3600;
 
-const crafts = [
-  {
-    title: "Epoxy River Tables",
-    description:
-      "Live-edge slabs married to deep-pour epoxy in custom colors. Centerpiece dining tables, conference tables, bar tops.",
-  },
-  {
-    title: "Live-Edge Furniture",
-    description:
-      "Desks, benches, consoles and headboards milled from locally sourced slabs — every grain pattern unrepeatable.",
-  },
-  {
-    title: "Sliding Barn Doors",
-    description:
-      "Hand-built doors with blacksmithed hardware. Reclaimed, painted, or stained to match your space.",
-  },
-  {
-    title: "Custom Countertops",
-    description:
-      "Butcher block, live-edge, end-grain, or epoxy-sealed kitchen and bar surfaces, finished food-safe.",
-  },
-  {
-    title: "Stair & Steel Railings",
-    description:
-      "Wood-and-steel railings welded and finished in-house — modern industrial or rustic farmhouse.",
-  },
-  {
-    title: "Organizational Pieces",
-    description:
-      "Built-ins, shelving, mudroom benches, and storage that earns its place — designed around how you actually live.",
-  },
-];
+export const metadata = { alternates: pageAlternates("/") };
 
-const story = [
-  {
-    title: "Crafted Pieces",
-    body:
-      "Encore Woodworx is a one-person shop with a wide range of skillsets — from blacksmithing to fine carpentry. If you can dream it up, I will create it for you. Epoxy tables, sliding barn doors, live-edge desks, countertops, organizational items… check out some of my past work or reach out for a custom job.",
-  },
-  {
-    title: "Beyond a Store",
-    body:
-      "I'm a maker first. I'm always on hand to talk through wood species, joinery, finishing schedules, and how to make a piece live in your space. I also offer custom design services specializing in farmhouse and coastal décor.",
-  },
-  {
-    title: "Meet the Maker",
-    body:
-      "I'm a maker and an artist, just like you. Send me a picture of your finished project and feedback on how the materials worked for you — your work could be in my next gallery show.",
-  },
-];
+
 
 export default async function Home() {
   const listings = await getListings();
@@ -81,13 +36,12 @@ export default async function Home() {
               62% scrim. Measured over a real hero photo the tan drops to 2.58:1 on bright
               areas; white holds 4.67:1 even against a pure-white image. The section heroes
               keep the tan — their 80% scrim can carry it. */}
-          <p className="eyebrow !text-[color:var(--surface)]">Artisan Wooden Creations</p>
+          <p className="eyebrow !text-[color:var(--surface)]">{HOME.eyebrow}</p>
           <h1 className="font-display text-5xl md:text-7xl lg:text-8xl mt-4 max-w-4xl leading-[0.98]">
-            Unique handcrafted wooden furnishings for your home or business.
+            {HOME.heading}
           </h1>
           <p className="mt-6 max-w-2xl text-lg md:text-xl text-[color:var(--surface)]/80 leading-relaxed">
-            One workshop. One pair of hands. Every piece milled, joined, and finished
-            by hand — built to be passed down.
+            {HOME.intro}
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
             <Link href="/shop" className="btn btn-primary">Shop Now</Link>
@@ -102,16 +56,16 @@ export default async function Home() {
           <div className="md:col-span-5">
             <SectionHeader
               eyebrow="Our Story"
-              title="One shop, one pair of hands."
-              intro="What started as weekend projects became a shop where craft and a little stubbornness about doing things right live under one roof."
+              title={HOME.storyTitle}
+              intro={HOME.storyIntro}
             />
             <blockquote className="mt-8 pl-5 border-l-2 border-[color:var(--accent)] font-display italic text-2xl leading-snug">
-              When your roots are deep, there is no reason to fear the wind.
+              {MOTTO}
             </blockquote>
             <Link href="/services" className="btn btn-ghost mt-8">Our Services</Link>
           </div>
           <div className="md:col-span-7 grid sm:grid-cols-1 gap-6">
-            {story.map((s) => (
+            {HOME.story.map((s) => (
               <div
                 key={s.title}
                 className="bg-[color:var(--surface)] border border-[color:var(--border)] rounded-2xl p-7 shadow-sm"
@@ -131,16 +85,15 @@ export default async function Home() {
             <div className="max-w-xl">
               <p className="eyebrow !text-[color:var(--accent-soft)]">What I Make</p>
               <h2 className="font-display text-4xl md:text-5xl mt-3 leading-[1.05]">
-                If you can dream it, I&apos;ll build it.
+                {HOME.craftsTitle}
               </h2>
             </div>
             <p className="max-w-md text-[color:var(--surface)]/75">
-              A short list of the pieces I make most often. Don&apos;t see yours?
-              That just means I haven&apos;t built it yet.
+              {HOME.craftsIntro}
             </p>
           </div>
           <div className="mt-14 grid gap-px bg-[color:var(--surface)]/15 sm:grid-cols-2 lg:grid-cols-3 rounded-2xl overflow-hidden">
-            {crafts.map((c) => (
+            {HOME.crafts.map((c) => (
               <div
                 key={c.title}
                 className="bg-[color:var(--foreground)] p-8 hover:bg-[color:var(--accent)]/25 transition-colors"
@@ -176,32 +129,11 @@ export default async function Home() {
           <div className="md:col-span-4">
             <SectionHeader
               eyebrow="How It Works"
-              title="Sketch to delivery, in four steps."
+              title={HOME.stepsTitle}
             />
           </div>
           <ol className="md:col-span-8 grid sm:grid-cols-2 gap-6">
-            {[
-              {
-                n: "01",
-                t: "Conversation",
-                d: "Tell us what you have in mind — a Pinterest board, a rough sketch, or just dimensions. We talk through wood, finish, and budget together.",
-              },
-              {
-                n: "02",
-                t: "Design & Quote",
-                d: "I draft the piece, pick the slab or stock, and send a fixed quote with timeline. No surprises later.",
-              },
-              {
-                n: "03",
-                t: "Build",
-                d: "Milling, joinery, finishing — done by hand in my shop. I share progress photos along the way.",
-              },
-              {
-                n: "04",
-                t: "Delivery & Install",
-                d: "I deliver locally and can install built-ins, doors, and railings. The piece is yours, finished and ready.",
-              },
-            ].map((s) => (
+            {HOME.steps.map((s) => (
               <li
                 key={s.n}
                 className="border border-[color:var(--border)] rounded-2xl p-7 bg-[color:var(--surface)]"

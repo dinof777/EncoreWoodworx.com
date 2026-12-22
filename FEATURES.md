@@ -17,8 +17,11 @@ What this repo already has. One line per thing: name, what it does, file path. U
 - Root layout — fonts, default metadata, basket provider, and business schema — `app/layout.tsx`
 - Editorial preview — frozen alternate homepage, not linked from the public site — `app/(preview)/preview/editorial/page.tsx`
 - Scandi preview — frozen alternate homepage, not linked from the public site — `app/(preview)/preview/scandi/page.tsx`
-- llms.txt — crawler manifest built from the catalogue and the posts — `app/llms.txt/route.ts`
-- Sitemap — static routes plus every listing and post URL — `app/sitemap.ts`
+- llms.txt — crawler manifest built from the page list, with links to the Markdown copies — `app/llms.txt/route.ts`
+- Public page list — one list of public pages that drives llms.txt, the Markdown copies and the sitemap — `lib/publicPages.ts`
+- Markdown copies — every public page at its address plus `.md` — `app/md/[...path]/route.ts`
+- Page wording — copy shared by the pages and their Markdown copies — `lib/content.ts`
+- Sitemap — every page on the public page list — `app/sitemap.ts`
 - Robots — allows the public site and disallows `/preview/` — `app/robots.ts`
 - Preview gate — answers 404 for `/preview` unless the local show-previews flag is set — `proxy.ts`
 

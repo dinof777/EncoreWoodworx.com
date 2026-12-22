@@ -3,11 +3,14 @@ import Link from "next/link";
 import { Section, SectionHeader, Eyebrow } from "@/components/Section";
 import { getAllPosts, formatDate } from "@/lib/blog";
 import { PageHeroPhoto } from "@/components/PageHeroPhoto";
+import { TIPS_PAGE } from "@/lib/content";
+import { pageAlternates } from "@/lib/publicPages";
 
 // Regenerate hourly so the hero photograph rotates through the library.
 export const revalidate = 3600;
 
 export const metadata = {
+  alternates: pageAlternates("/shop-tips"),
   title: "Shop Tips — Encore Woodworx",
   description:
     "Notes from the workshop on tools, finishes, and how to care for handcrafted wood furniture.",
@@ -32,11 +35,10 @@ export default async function ShopTipsPage() {
         <div className="max-w-7xl mx-auto px-6 lg:px-10 py-24 md:py-32">
           <p className="eyebrow !text-[color:var(--accent-soft)]">Notes from the workshop</p>
           <h1 className="font-display text-5xl md:text-7xl mt-4 max-w-4xl leading-[1.02]">
-            Shop tips, tool reviews, and lessons from the bench.
+            {TIPS_PAGE.heading}
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-[color:var(--surface)]/80 leading-relaxed">
-            Practical advice on tools, finishes, and the small habits that make a piece last.
-            Written between projects, never on a deadline.
+            {TIPS_PAGE.intro}
           </p>
           {categories.length > 1 && (
             <ul className="mt-10 flex flex-wrap gap-2">

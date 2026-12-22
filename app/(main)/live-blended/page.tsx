@@ -2,10 +2,13 @@ import Link from "next/link";
 import { Section, SectionHeader, Eyebrow } from "@/components/Section";
 import { getListings } from "@/lib/etsy";
 import Image from "next/image";
+import { BLENDED } from "@/lib/content";
+import { pageAlternates } from "@/lib/publicPages";
 
 export const revalidate = 3600;
 
 export const metadata = {
+  alternates: pageAlternates("/live-blended"),
   title: "Live Blended — A Side Project · Encore Woodworx",
   description:
     "Why a woodworking shop sells step-parent t-shirts: the story behind Live Blended, a side project to give every Stad and Stom the recognition they've earned.",
@@ -29,7 +32,7 @@ export default async function LiveBlendedPage() {
         <div className="max-w-7xl mx-auto px-6 lg:px-10 py-24 md:py-32">
           <p className="eyebrow !text-[color:var(--accent-soft)]">A side project · Live Blended</p>
           <h1 className="font-display text-5xl md:text-7xl mt-4 max-w-4xl leading-[1.02]">
-            Why a woodshop is selling t-shirts.
+            {BLENDED.heading}
           </h1>
           <p className="mt-6 max-w-2xl text-lg md:text-xl text-[color:var(--surface)]/80 leading-relaxed">
             Short version: I&apos;m a stepdad. Eighteen years ago I made up a word — <em>Stad</em>{" "}
@@ -62,27 +65,13 @@ export default async function LiveBlendedPage() {
           </div>
           <div className="md:col-span-7 md:col-start-6 space-y-6 text-lg leading-[1.75] text-[color:var(--foreground)]/90 max-w-2xl">
             <p className="font-display text-2xl md:text-3xl leading-[1.4] text-[color:var(--foreground)]">
-              I was a stepdad struggling with my place in my new step-relationship with my new
-              stepson. He also struggled with who this strange guy was in his house.
+              {BLENDED.storyLead}
             </p>
-            <p>
-              One day I was in a situation where I needed to discipline him and he called me by my
-              first name. I felt powerless. It was that moment I knew I had to define the
-              relationship for both of us.
-            </p>
-            <p>
-              After rattling off all the formal names — sir, Mr. Flora, etc. — we landed on{" "}
-              <strong className="text-[color:var(--accent-deep)]">&ldquo;Stad.&rdquo;</strong> A
-              mashup of <em>step</em> and <em>dad</em> that still sounds and feels respectful.
-            </p>
-            <p>
-              Now my stepson has a better understanding of who I am, I feel like I&rsquo;m a part of
-              the family, and his biological dad knows I&rsquo;m not trying to take his place. It
-              turned out to be killing three birds with one stone — and it continues to work for us
-              today, eighteen years later.
-            </p>
+            {BLENDED.story.map((html) => (
+              <p key={html} dangerouslySetInnerHTML={{ __html: html }} />
+            ))}
             <p className="text-[color:var(--muted)] italic">
-              — Dino Flora, Encore Woodworx &amp; Live Blended
+              {BLENDED.signature}
             </p>
           </div>
         </div>
@@ -129,20 +118,7 @@ export default async function LiveBlendedPage() {
           title="A small word, a big shift."
         />
         <div className="mt-10 grid md:grid-cols-3 gap-6">
-          {[
-            {
-              t: "Recognition",
-              b: "A specific term gives clarity to a role that&apos;s real but unnamed. It acknowledges the daily contributions a stepdad or stepmom actually makes.",
-            },
-            {
-              t: "Less stigma",
-              b: "Naming the role helps reduce the negative stereotypes that hover around &ldquo;step-anything.&rdquo; It promotes a more positive, inclusive family dynamic.",
-            },
-            {
-              t: "Easier conversations",
-              b: "When everyone — bio dad, stepdad, kid, grandparents — has the same vocabulary, the conversations get clearer and the relationships get stronger.",
-            },
-          ].map((b, i) => (
+          {BLENDED.why.map((b, i) => (
             <div
               key={i}
               className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-7"

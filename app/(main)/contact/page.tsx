@@ -2,11 +2,14 @@ import Link from "next/link";
 import { Section, Eyebrow } from "@/components/Section";
 import { ContactForm } from "@/components/ContactForm";
 import { PageHeroPhoto } from "@/components/PageHeroPhoto";
+import { CONTACT_PAGE } from "@/lib/content";
+import { pageAlternates } from "@/lib/publicPages";
 
 // Regenerate hourly so the hero photograph rotates through the library.
 export const revalidate = 3600;
 
 export const metadata = {
+  alternates: pageAlternates("/contact"),
   title: "Contact — Encore Woodworx",
   description:
     "Have an idea for a custom piece? Tell me about it. I answer every message.",
@@ -27,11 +30,10 @@ export default function ContactPage() {
         <div className="max-w-7xl mx-auto px-6 lg:px-10 py-20 md:py-28 relative">
           <p className="eyebrow !text-[color:var(--accent-soft)]">Get in touch</p>
           <h1 className="font-display text-5xl md:text-7xl mt-4 max-w-3xl leading-[1.02]">
-            Tell me what you have in mind.
+            {CONTACT_PAGE.heading}
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-[color:var(--surface)]/80 leading-relaxed">
-            Sketch, Pinterest board, or three sentences. I&rsquo;ll come back with wood options, a
-            quote, and a timeline. I answer every message.
+            {CONTACT_PAGE.intro}
           </p>
         </div>
       </section>
@@ -43,7 +45,7 @@ export default function ContactPage() {
               <Eyebrow>Project inquiry</Eyebrow>
               <h2 className="font-display text-3xl mt-2">Send me a note</h2>
               <p className="mt-3 text-[color:var(--muted)] text-sm">
-                I typically reply within one business day.
+                {CONTACT_PAGE.reply}
               </p>
               <div className="mt-8">
                 <ContactForm />
@@ -55,27 +57,21 @@ export default function ContactPage() {
             <div>
               <Eyebrow>Workshop hours</Eyebrow>
               <ul className="mt-4 space-y-1.5 text-[color:var(--foreground)]">
-                <li className="flex justify-between gap-6 max-w-xs">
-                  <span className="text-[color:var(--muted)]">Monday – Friday</span>
-                  <span className="font-medium">10am – 7pm</span>
-                </li>
-                <li className="flex justify-between gap-6 max-w-xs">
-                  <span className="text-[color:var(--muted)]">Saturday</span>
-                  <span className="font-medium">10am – 6pm</span>
-                </li>
-                <li className="flex justify-between gap-6 max-w-xs">
-                  <span className="text-[color:var(--muted)]">Sunday</span>
-                  <span className="font-medium">10am – 6pm</span>
-                </li>
+                {CONTACT_PAGE.hours.map((h) => (
+                  <li key={h.days} className="flex justify-between gap-6 max-w-xs">
+                    <span className="text-[color:var(--muted)]">{h.days}</span>
+                    <span className="font-medium">{h.time}</span>
+                  </li>
+                ))}
               </ul>
             </div>
 
             <div>
               <Eyebrow>Where I am</Eyebrow>
               <p className="mt-4 text-[color:var(--foreground)] leading-relaxed">
-                Fort Lauderdale, Florida.
+                {CONTACT_PAGE.city}
                 <br />
-                I deliver locally and ship anywhere in the US through Etsy.
+                {CONTACT_PAGE.delivery}
               </p>
             </div>
 
@@ -128,8 +124,7 @@ export default function ContactPage() {
             <div className="rounded-2xl bg-[color:var(--surface)] border border-[color:var(--border)] p-6">
               <Eyebrow>For purchases</Eyebrow>
               <p className="mt-2 text-sm text-[color:var(--muted)] leading-relaxed">
-                Existing items in the shop are best ordered through Etsy — secure checkout, buyer
-                protection, real reviews.
+                {CONTACT_PAGE.purchases}
               </p>
               <Link href="/shop" className="btn btn-ghost mt-5 text-xs">
                 Browse the shop

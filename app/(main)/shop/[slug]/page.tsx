@@ -9,6 +9,8 @@ import {
 } from "@/lib/etsy";
 import { Section, Eyebrow } from "@/components/Section";
 import { AddToProjectButton } from "@/components/AddToProjectButton";
+import { PRODUCT } from "@/lib/content";
+import { pageAlternates } from "@/lib/publicPages";
 
 export const revalidate = 3600;
 
@@ -26,6 +28,7 @@ export async function generateMetadata({
   const listing = await getListingBySlug(slug);
   if (!listing) return { title: "Not found — Encore Woodworx" };
   return {
+    alternates: pageAlternates(`/shop/${slug}`),
     title: `${listing.title} — Encore Woodworx`,
     description: listing.descriptionPlain.slice(0, 160),
     openGraph: {
@@ -146,23 +149,23 @@ export default async function ProductPage({
               {listing.madeToOrder ? (
                 <>
                   <p className="font-semibold text-[color:var(--foreground)] mb-2">
-                    How &ldquo;Add to Project&rdquo; works
+                    {PRODUCT.madeToOrder.title}
                   </p>
                   <ul className="space-y-1 list-disc list-inside marker:text-[color:var(--accent)]">
-                    <li>Add as many pieces as you&apos;re considering — no commitment</li>
-                    <li>Send the whole list as one inquiry; I reply with options &amp; a quote</li>
-                    <li>Final order goes through Etsy for secure checkout &amp; buyer protection</li>
+                    {PRODUCT.madeToOrder.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
                   </ul>
                 </>
               ) : (
                 <>
                   <p className="font-semibold text-[color:var(--foreground)] mb-2">
-                    Why checkout on Etsy?
+                    {PRODUCT.readyToShip.title}
                   </p>
                   <ul className="space-y-1 list-disc list-inside marker:text-[color:var(--accent)]">
-                    <li>Secure payments &amp; buyer protection</li>
-                    <li>Real reviews from past customers</li>
-                    <li>Tracked shipping straight from the workshop</li>
+                    {PRODUCT.readyToShip.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
                   </ul>
                 </>
               )}

@@ -14,6 +14,12 @@ TypeScript 5. No database. Deployed on Vercel, served at the canonical host abov
 
 ---
 
+## Target area
+
+Who it is for: people who want a custom piece made (epoxy river tables, live-edge furniture, barn doors, countertops, wood and steel railings). Where: Fort Lauderdale and South Florida for delivery and installation; shipped nationwide through Etsy.
+
+---
+
 ## Routes
 
 ### `app/(main)/` — the public site
@@ -44,8 +50,9 @@ before that gate both mock-ups served full 200 HTML to anyone holding the URL.
 ### Machine-facing routes
 | Route | File | Purpose |
 |---|---|---|
-| `/llms.txt` | `app/llms.txt/route.ts` | AI-crawler manifest. Computes catalogue counts and the shop-tips index from `lib/etsy` + `lib/blog`, so it cannot drift from the pages. |
-| `/sitemap.xml` | `app/sitemap.ts` | Static routes + every listing slug + every post. |
+| `/llms.txt` | `app/llms.txt/route.ts` | AI-crawler manifest. Built from `lib/publicPages.ts`, `lib/etsy` and `lib/blog`; page links go to the Markdown copies. |
+| `/<page>.md` | `app/md/[...path]/route.ts` | Markdown copy of each public page (`/index.md` is home). Rewritten there by `next.config.ts`; unlisted addresses are 404. |
+| `/sitemap.xml` | `app/sitemap.ts` | Every page on `lib/publicPages.ts`. A last-changed date only on posts. |
 | `/robots.txt` | `app/robots.ts` | Allows all, disallows `/preview/`, points at the sitemap. |
 | `/api/contact` | `app/api/contact/route.ts` | `POST` project inquiry → Apps Script intake. |
 | `/api/newsletter` | `app/api/newsletter/route.ts` | `POST` newsletter signup → Apps Script intake. |

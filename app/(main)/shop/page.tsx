@@ -3,14 +3,12 @@ import Link from "next/link";
 import { getListings, type EtsyListing } from "@/lib/etsy";
 import { Section, SectionHeader, Eyebrow } from "@/components/Section";
 import { PageHeroPhoto } from "@/components/PageHeroPhoto";
+import { SHOP_PAGE } from "@/lib/content";
+import { pageMetadata } from "@/lib/publicPages";
 
 export const revalidate = 3600;
 
-export const metadata = {
-  title: "Shop — Encore Woodworx",
-  description:
-    "Handcrafted wooden pieces, made to order. Browse the workshop's current collection — checkout happens securely on Etsy.",
-};
+export const metadata = pageMetadata("/shop");
 
 export default async function ShopPage() {
   const listings = await getListings();
@@ -31,11 +29,10 @@ export default async function ShopPage() {
         <div className="max-w-7xl mx-auto px-6 lg:px-10 py-24 md:py-32 relative">
           <p className="eyebrow !text-[color:var(--accent-soft)]">The Workshop · Live</p>
           <h1 className="font-display text-5xl md:text-7xl mt-4 max-w-4xl leading-[1.02]">
-            In the workshop right now.
+            {SHOP_PAGE.heading}
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-[color:var(--surface)]/80 leading-relaxed">
-            Every piece is hand-built in my workshop. Browse the current catalogue below — click
-            through any piece for the full story.
+            {SHOP_PAGE.intro}
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
             <a href="#catalogue" className="btn btn-primary">
@@ -71,7 +68,7 @@ export default async function ShopPage() {
                   <SectionHeader
                     eyebrow="Also in the shop"
                     title="Apparel & accessories."
-                    intro={`The "Stad" tees come from a side project of mine — Live Blended. There's a story behind why a wood shop sells these.`}
+                    intro={SHOP_PAGE.extrasIntro}
                   />
                   <Link
                     href="/live-blended"

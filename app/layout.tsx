@@ -4,6 +4,7 @@ import "./globals.css";
 import { PreviewSwitcher } from "@/components/PreviewSwitcher";
 import { BasketProvider } from "@/components/BasketProvider";
 import { BusinessSchema } from "@/components/BusinessSchema";
+import { META } from "@/lib/content";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -31,15 +32,8 @@ export const metadata: Metadata = {
   // applies "/" to every route, telling Google /services is a duplicate of the homepage.
   // The proper fix for the duplicate domain is a redirect; see SITE.md.
   metadataBase: new URL("https://www.encorewoodworx.com"),
-  title: "Encore Woodworx — Handcrafted Wooden Furnishings",
-  description:
-    "One shop, one pair of hands. Bespoke epoxy tables, live-edge furniture, sliding barn doors, custom countertops and more — handcrafted for your home or business.",
-  openGraph: {
-    title: "Encore Woodworx — Handcrafted Wooden Furnishings",
-    description:
-      "Bespoke epoxy tables, live-edge furniture, sliding barn doors, custom countertops and more.",
-    type: "website",
-  },
+  ...META["/"],
+  openGraph: { ...META["/"], type: "website" },
 };
 
 export default function RootLayout({

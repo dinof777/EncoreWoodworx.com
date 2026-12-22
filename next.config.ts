@@ -17,6 +17,23 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Markdown copy of each public page: /services.md, /index.md. See app/md.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/:path*.md", destination: "/md/:path*" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+  // Points AI tools at llms.txt. The .md copies are left out: they send their own Link header.
+  async headers() {
+    return [
+      {
+        source: "/:path((?!.*\\.md$).*)",
+        headers: [{ key: "Link", value: '</llms.txt>; rel="describedby"' }],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "i.etsystatic.com" },
